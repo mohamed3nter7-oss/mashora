@@ -33,3 +33,33 @@ export function formatDateTime(iso: string): string {
     minute: "2-digit",
   }).format(new Date(iso));
 }
+
+export function formatPercent(value: number): string {
+  return new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 0 }).format(value / 100);
+}
+
+/**
+ * A calendar date (YYYY-MM-DD, no time zone) at the precision the source gives:
+ * exact → day month year, month → month year, year → year. Never shifts the day.
+ */
+export function formatCalendarDate(iso: string, precision: "exact" | "month" | "year" | "approximate" | "unknown"): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+  const opts: Intl.DateTimeFormatOptions =
+    precision === "year"
+      ? { year: "numeric", timeZone: "UTC" }
+      : precision === "month"
+        ? { month: "long", year: "numeric", timeZone: "UTC" }
+        : { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" };
+  return new Intl.DateTimeFormat(locale(), opts).format(date);
+}
+
+export function formatDateRange(
+  start: string,
+  end: string | null,
+  precision: "exact" | "month" | "year" | "approximate" | "unknown",
+): string {
+  const a = formatCalendarDate(start, precision);
+  if (!end || end === start) return a;
+  return `${a} – ${formatCalendarDate(end, precision)}`;
+}

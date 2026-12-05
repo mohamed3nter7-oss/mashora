@@ -23,7 +23,14 @@
     "optional": "optional",
     "soon": "Soon",
     "tryAgain": "Try again",
-    "remove": "Remove"
+    "remove": "Remove",
+    "selectAll": "Select all",
+    "clearAll": "Clear all",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "restore": "Restore",
+    "new": "New",
+    "undo": "Undo"
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -193,7 +200,7 @@
     "document_not_found": "The file was not found.",
     "file_not_found": "The file could not be opened.",
     "document_exists": "This file is already registered.",
-    "not_failed": "Only failed files can be processed again.",
+    "not_failed": "Only failed items can be retried.",
     "unsupported_type": "Only PDF, JPG and PNG files are accepted.",
     "file_too_large": "The file is larger than 50 MB.",
     "empty_file": "The file is empty.",
@@ -202,7 +209,18 @@
     "server_not_configured": "The server is not fully configured yet. Contact the operations team.",
     "dispatch_failed": "The processing service is unavailable right now. Try again shortly.",
     "route_not_found": "The requested service is not available.",
-    "internal_error": "Something unexpected happened. Try again."
+    "internal_error": "Something unexpected happened. Try again.",
+    "case_unavailable": "The case is not available or is archived.",
+    "no_documents": "Tick at least one file.",
+    "invalid_selection": "One of the ticked files is no longer available (deleted or not processed). Check the list and try again.",
+    "question_required": "Write your question first.",
+    "summary_required": "Choose a summary or files for legal retrieval.",
+    "legal_sources_required": "Accept at least one legal source, or choose analysis without legal sources.",
+    "legal_not_accepted": "Every legal source must be accepted before it is used.",
+    "invalid_notes": "One of the chosen notes is no longer available.",
+    "run_active": "This task is already running for this case. Wait for it or stop it.",
+    "run_not_found": "The task was not found.",
+    "not_active": "This task has already finished."
   },
   "config": {
     "title": "App configuration is incomplete",
@@ -211,5 +229,216 @@
   "notFound": {
     "title": "Page not found",
     "back": "Back to cases"
+  },
+  "runs": {
+    "status": {
+      "queued": "Queued",
+      "running": "Running",
+      "succeeded": "Done",
+      "failed": "Failed",
+      "canceled": "Stopped"
+    },
+    "queuedBody": "The task is queued and will start in a moment.",
+    "runningBody": "The AI is working on the files you chose. You can leave this page; the result appears here on its own.",
+    "startedAt": "Started {{time}}",
+    "attempt": "Attempt {{n}}",
+    "cancel": "Stop",
+    "cancelTitle": "Stop this task?",
+    "cancelBody": "Whatever the task has produced so far is removed. You can start a new task at any time.",
+    "cancelConfirm": "Yes, stop it",
+    "keepRunning": "Keep running",
+    "failedTitle": "The task could not finish",
+    "canceledTitle": "The task was stopped",
+    "retry": "Retry",
+    "dismiss": "Hide",
+    "startedToast": "Task started. The result will appear here when it is ready.",
+    "startedFailedToast": "The task was saved, but the AI service is not reachable right now. Use Retry shortly.",
+    "retryToast": "The task was restarted.",
+    "canceledToast": "The task was stopped.",
+    "errors": {
+      "dispatch_failed": "The AI service is not reachable right now. Retry shortly.",
+      "stale_run": "The task stopped responding. Retry it.",
+      "invalid_output": "The AI returned an invalid result. Retry it.",
+      "document_unavailable": "One of the chosen files is no longer available. Start a new task and choose the files again.",
+      "generic": "Something went wrong during processing. Retry, and contact support if it happens again."
+    }
+  },
+  "checklist": {
+    "title": {
+      "summary": "Choose files for the summary",
+      "timeline": "Choose files for the timeline"
+    },
+    "description": "The AI reads only the files you tick here. The list is saved with the result and never changes afterwards.",
+    "prefilled": "We ticked the files of the last run of the same kind. Change them as you like.",
+    "firstRun": "Tick the files you want the AI to read.",
+    "selected": "{{n}} of {{total}} selected",
+    "newHint": "Uploaded after the last run, so it is not ticked automatically.",
+    "flagged": "{{n}} pages need review",
+    "unavailable": {
+      "pending": "Not processed yet",
+      "processing": "Processing",
+      "failed": "Processing failed; retry it from the Files tab"
+    },
+    "empty": "There are no files in this case yet.",
+    "noneReady": "No file is ready yet. Wait for processing to finish in the Files tab.",
+    "goToFiles": "Go to Files",
+    "start": {
+      "summary": "Generate summary",
+      "timeline": "Generate timeline"
+    },
+    "starting": "Starting…",
+    "zeroHint": "Tick at least one file.",
+    "pages_one": "1 page",
+    "pages_other": "{{n}} pages"
+  },
+  "review": {
+    "status": {
+      "ai_extracted": "AI-extracted",
+      "needs_review": "Needs review",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected"
+    },
+    "flags": {
+      "no_citation": "No citation",
+      "invalid_citation": "Invalid citation",
+      "conflicting_date": "Conflicting date",
+      "low_ocr_quality": "Low scan quality",
+      "handwritten_source": "Handwritten source",
+      "ambiguous_date": "Ambiguous date"
+    },
+    "flagHelp": {
+      "no_citation": "No source was given for this statement.",
+      "invalid_citation": "The citation does not match a file or page among the chosen files.",
+      "conflicting_date": "Another document gives a different date.",
+      "low_ocr_quality": "Taken from a page with low scan quality; check the original.",
+      "handwritten_source": "Taken from a handwritten page; check the original.",
+      "ambiguous_date": "The date in the source is unclear or incomplete."
+    },
+    "unsupported": "Unsupported – needs review",
+    "unsupportedHelp": "There is no valid citation for this statement. Check it in the papers before relying on it.",
+    "citation": "{{file}} · p. {{page}}",
+    "openSource": "Open source: {{file}}, page {{page}}",
+    "legalSource": "Legal source",
+    "note": "Note",
+    "aiDraft": "AI draft. Check each statement against its source before relying on it."
+  },
+  "summary": {
+    "title": "Case summary",
+    "subtitle": "Parties, charges, dates and places, each with a reference to its page.",
+    "generate": "Generate summary",
+    "regenerate": "New version",
+    "emptyTitle": "No summary yet",
+    "emptyBody": "Choose the case files and the AI prepares a summary of parties, charges and dates, each linked to its source.",
+    "version": "Version {{n}}",
+    "versionLabel": "Version {{n}} · {{date}}",
+    "latest": "Latest",
+    "versions": "Versions",
+    "filesUsed": "Files used ({{n}})",
+    "overview": "Overview",
+    "sections": {
+      "overview": "Overview",
+      "facts": "Facts",
+      "parties": "Parties and roles",
+      "charges": "Charges and cited articles",
+      "dates": "Key dates",
+      "places": "Places",
+      "amounts": "Amounts and seized items",
+      "other": "Other information"
+    },
+    "roles": {
+      "accused": "Accused",
+      "victim": "Victim",
+      "witness": "Witness",
+      "arresting_officer": "Arresting officer",
+      "prosecutor": "Prosecutor",
+      "other": "Other"
+    },
+    "edit": "Edit",
+    "edited": "Edited",
+    "aiText": "AI text",
+    "showAi": "Show AI text",
+    "hideAi": "Hide AI text",
+    "revert": "Go back to the AI text",
+    "savedToast": "Edit saved. The AI text is still available.",
+    "revertedToast": "The AI text is back.",
+    "noOverview": "This version has no overview.",
+    "olderVersion": "You are viewing an older version. The latest is version {{n}}."
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Events in date order. Conflicts between documents are shown side by side, never merged.",
+    "generate": "Generate timeline",
+    "regenerate": "New timeline",
+    "emptyTitle": "No timeline yet",
+    "emptyBody": "Choose the case files and the AI orders the events: arrest, search, interrogation, detention orders and renewals, each with its source.",
+    "runLabel": "Timeline of {{date}}",
+    "runs": "Timelines",
+    "reviewModel": "All events are AI-extracted and you do not have to confirm them one by one. Confirm what you checked and reject what is wrong.",
+    "type": "Event type",
+    "allTypes": "All types",
+    "flaggedOnly": "Needs review only",
+    "showRejected": "Show rejected",
+    "hiddenRejected": "{{n}} rejected hidden",
+    "unknownDate": "Events without a date",
+    "unknownDateHint": "No readable date was found for these events in the sources.",
+    "conflict": "Conflict between documents",
+    "conflictHint": "Different sources give a different date or account of the same event. We did not merge them; check each source.",
+    "renewals": "Detention renewals ({{n}})",
+    "renewalOf": "Renewal of “{{title}}”",
+    "precision": {
+      "exact": "",
+      "month": "during the month",
+      "year": "during the year",
+      "approximate": "approximate date",
+      "unknown": "unknown date"
+    },
+    "asWritten": "As written: “{{text}}”",
+    "types": {
+      "incident": "Incident",
+      "arrest": "Arrest",
+      "search": "Search",
+      "police_report": "Police report",
+      "prosecution_interrogation": "Prosecution interrogation",
+      "detention_order": "Detention order",
+      "detention_renewal": "Detention renewal",
+      "referral": "Referral",
+      "hearing": "Hearing",
+      "forensic_report": "Forensic report",
+      "other": "Other"
+    },
+    "confirmedToast": "Event confirmed.",
+    "rejectedToast": "Event rejected and hidden. Restore it from “Show rejected”.",
+    "restoredToast": "Event restored.",
+    "noMatch": "No events match the filters.",
+    "clearFilters": "Clear filters",
+    "count_one": "1 event",
+    "count_other": "{{n}} events",
+    "detentionDays_one": "Duration: 1 day",
+    "detentionDays_other": "Duration: {{n}} days"
+  },
+  "viewer": {
+    "title": "Source",
+    "page": "Page {{n}}",
+    "pageOf": "Page {{n}} of {{total}}",
+    "prev": "Previous page",
+    "next": "Next page",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "excerpt": "Cited excerpt",
+    "noExcerpt": "No excerpt was saved for this citation.",
+    "noHighlight": "The excerpt is not highlighted on the page in this release; look for it on the page shown.",
+    "extracted": "Text extracted from the page",
+    "extractedHint": "Machine text to help you search; the original is the reference.",
+    "noExtracted": "No text was extracted for this page.",
+    "quality": {
+      "low_confidence": "This page has low scan quality. Read the original and do not rely on the extracted text alone.",
+      "handwritten": "This page is handwritten. Read the original and do not rely on the extracted text alone.",
+      "unreadable": "This page could not be read automatically. Rely on the original only."
+    },
+    "loading": "Loading the file…",
+    "loadError": "The file cannot be shown here.",
+    "openOriginal": "Open the original in a new tab",
+    "close": "Close source",
+    "backToCited": "Back to the cited page (p. {{n}})"
   }
 }

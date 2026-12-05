@@ -6,15 +6,9 @@ import { casesKey } from "@/features/cases/useCases";
 
 export const documentsKey = (caseId: string) => ["case-documents", caseId] as const;
 
-/**
- * The case's files, kept live through Supabase Realtime on case_documents (AD-04).
- * If the Realtime channel is not connected, active files are polled as a fallback.
- */
-export function useCaseDocuments(caseId: string) {
-  const qc = useQueryClient();
-  const [live, setLive] = useState(false);
-
-  const query = useQuery({
+/** Query options shared by the Files tab and the file checklist. */
+export function documentsQuery(caseId: string) {
+  return {
     queryKey: documentsKey(caseId),
     queryFn: async () => {
       const { data, error } = await supabase
@@ -26,6 +20,19 @@ export function useCaseDocuments(caseId: string) {
       if (error) throw error;
       return data as CaseDocument[];
     },
+  };
+}
+
+/**
+ * The case's files, kept live through Supabase Realtime on case_documents (AD-04).
+ * If the Realtime channel is not connected, active files are polled as a fallback.
+ */
+export function useCaseDocuments(caseId: string) {
+  const qc = useQueryClient();
+  const [live, setLive] = useState(false);
+
+  const query = useQuery({
+    ...documentsQuery(caseId),
     refetchInterval: (q) => {
       const active = (q.state.data ?? []).some((d) => d.status === "pending" || d.status === "processing");
       return active && !live ? 10_000 : false;

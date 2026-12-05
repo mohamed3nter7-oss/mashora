@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { AppLayout } from "@/components/AppLayout";
 import { ConfigError } from "@/components/ConfigError";
+import { FullPageSpinner } from "@/components/FullPageSpinner";
 import { NotFound } from "@/components/NotFound";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Toaster } from "@/components/ui/sonner";
@@ -11,6 +12,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SignInPage } from "@/features/auth/SignInPage";
 import { CasesPage } from "@/features/cases/CasesPage";
 import { FilesTab } from "@/features/files/FilesTab";
+import { SummaryTab } from "@/features/summary/SummaryTab";
+import { TimelineTab } from "@/features/timeline/TimelineTab";
 import { CaseWorkspace } from "@/features/workspace/CaseWorkspace";
 import { ComingSoonTab } from "@/features/workspace/ComingSoonTab";
 import { supabaseConfigured } from "@/lib/supabase";
@@ -39,11 +42,23 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="files" replace /> },
           { path: "files", element: <FilesTab /> },
+          { path: "summary", element: <SummaryTab /> },
+          { path: "timeline", element: <TimelineTab /> },
           { path: ":tab", element: <ComingSoonTab /> },
         ],
       },
     ],
   },
+  // Development only: W2 screens with fixture data. Dropped from production builds.
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: "/__dev/preview",
+          hydrateFallbackElement: <FullPageSpinner />,
+          lazy: async () => ({ Component: (await import("@/dev/DevPreview")).default }),
+        },
+      ]
+    : []),
   { path: "*", element: <NotFound /> },
 ]);
 

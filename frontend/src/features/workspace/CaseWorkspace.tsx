@@ -14,6 +14,8 @@ import { cn } from "@/lib/utils";
 import { ArchiveCaseDialog } from "@/features/cases/ArchiveCaseDialog";
 import { CaseFormDialog } from "@/features/cases/CaseFormDialog";
 import { useCase, useUpdateCase } from "@/features/cases/useCases";
+import { useCaseRunsLive } from "@/features/runs/useCaseRuns";
+import { SourceViewer } from "@/features/viewer/SourceViewer";
 import { TABS } from "./tabs";
 
 export interface WorkspaceContext {
@@ -25,9 +27,15 @@ export function useWorkspace() {
 }
 
 export function CaseWorkspace() {
-  const { t } = useTranslation();
   const { caseId } = useParams();
+  // Remount per case so live subscriptions and local state never leak between cases.
+  return <CaseWorkspaceInner key={caseId} caseId={caseId!} />;
+}
+
+function CaseWorkspaceInner({ caseId }: { caseId: string }) {
+  const { t } = useTranslation();
   const { data: caseRow, isLoading } = useCase(caseId);
+  useCaseRunsLive(caseId);
   const updateCase = useUpdateCase();
   const [editOpen, setEditOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -167,6 +175,8 @@ export function CaseWorkspace() {
       </nav>
 
       <Outlet context={{ caseRow } satisfies WorkspaceContext} />
+
+      <SourceViewer caseId={caseRow.id} />
 
       <CaseFormDialog
         open={editOpen}

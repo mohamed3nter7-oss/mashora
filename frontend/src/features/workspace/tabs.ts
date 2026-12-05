@@ -12,11 +12,11 @@ import {
 
 export type TabKey = "files" | "summary" | "timeline" | "legal" | "analysis" | "ask" | "notes" | "history";
 
-// Order follows the lawyer's journey (User Flow §4). Only "files" is live in W1.
+// Order follows the lawyer's journey (User Flow §4). Files, Summary and Timeline are live (W2).
 export const TABS: { key: TabKey; icon: LucideIcon; live: boolean }[] = [
   { key: "files", icon: FileStack, live: true },
-  { key: "summary", icon: ScrollText, live: false },
-  { key: "timeline", icon: CalendarClock, live: false },
+  { key: "summary", icon: ScrollText, live: true },
+  { key: "timeline", icon: CalendarClock, live: true },
   { key: "legal", icon: Scale, live: false },
   { key: "analysis", icon: BookOpenText, live: false },
   { key: "ask", icon: MessageCircleQuestion, live: false },
