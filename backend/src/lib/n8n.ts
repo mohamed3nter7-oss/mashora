@@ -14,12 +14,13 @@ export type WebhookPath =
  * Returns true when n8n accepted the call.
  */
 export async function dispatch(path: WebhookPath, body: Record<string, unknown>, requestId: string): Promise<boolean> {
-  if (!n8nConfigured()) {
+  const url = env.webhookUrl(path);
+  if (!n8nConfigured() || !url) {
     console.warn(`[n8n] ${requestId} not configured, skipping ${path}`);
     return false;
   }
   try {
-    const res = await fetch(`${env.N8N_WEBHOOK_BASE_URL}/${path}`, {
+    const res = await fetch(url, {
       method: "POST",
       headers: {
         "content-type": "application/json",

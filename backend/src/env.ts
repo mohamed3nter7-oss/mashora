@@ -18,6 +18,17 @@ export const env = {
   get N8N_WEBHOOK_BASE_URL(): string {
     return read("N8N_WEBHOOK_BASE_URL").replace(/\/+$/, "");
   },
+  /**
+   * Optional full URL for one webhook, e.g. N8N_URL_WF_02A_SUMMARY. Used when a workflow's
+   * webhook path is not its name (n8n gave it a generated id). Falls back to base/path.
+   */
+  webhookUrl(path: string): string {
+    const key = "N8N_URL_" + path.toUpperCase().replace(/-/g, "_");
+    const override = read(key).replace(/\/+$/, "");
+    if (override) return override;
+    const base = read("N8N_WEBHOOK_BASE_URL").replace(/\/+$/, "");
+    return base ? `${base}/${path}` : "";
+  },
   /** Value of the X-Mashoora-Secret header expected by every n8n webhook. */
   get MASHOORA_WEBHOOK_SECRET(): string {
     return read("MASHOORA_WEBHOOK_SECRET");
