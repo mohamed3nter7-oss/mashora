@@ -15,6 +15,7 @@ import { ArchiveCaseDialog } from "@/features/cases/ArchiveCaseDialog";
 import { CaseFormDialog } from "@/features/cases/CaseFormDialog";
 import { useCase, useUpdateCase } from "@/features/cases/useCases";
 import { useCaseRunsLive } from "@/features/runs/useCaseRuns";
+import { LegalSourceCard } from "@/features/legal/LegalSourceCard";
 import { SourceViewer } from "@/features/viewer/SourceViewer";
 import { TABS } from "./tabs";
 
@@ -147,7 +148,7 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
         className="-mx-4 overflow-x-auto border-b px-4 [scrollbar-width:none] sm:mx-0 sm:px-0"
       >
         <ul className="flex min-w-max gap-1">
-          {TABS.map(({ key, icon: Icon, live }) => (
+          {TABS.map(({ key, icon: Icon }) => (
             <li key={key}>
               <NavLink
                 to={key}
@@ -163,11 +164,6 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
               >
                 <Icon className="size-4" aria-hidden />
                 {t(`workspace.tabs.${key}`)}
-                {!live && (
-                  <span className="rounded-full bg-secondary px-1.5 py-px text-[10px] font-medium text-muted-foreground">
-                    {t("common.soon")}
-                  </span>
-                )}
               </NavLink>
             </li>
           ))}
@@ -177,6 +173,7 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
       <Outlet context={{ caseRow } satisfies WorkspaceContext} />
 
       <SourceViewer caseId={caseRow.id} />
+      <LegalSourceCard />
 
       <CaseFormDialog
         open={editOpen}

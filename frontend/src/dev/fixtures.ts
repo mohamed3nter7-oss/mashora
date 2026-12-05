@@ -1,6 +1,22 @@
 // Development-only sample data for /__dev/preview. Fictional case; never shipped
 // (the route and this module are excluded from production builds).
-import type { CaseDocument, CaseEvent, CaseRow, Citation, RunRow, SummaryClaim } from "@/lib/types";
+import type {
+  AnalysisItem,
+  CaseDocument,
+  CaseEvent,
+  CaseNote,
+  CaseRow,
+  CaseSummary,
+  ChatMessage,
+  Citation,
+  LegalCandidate,
+  LegalSource,
+  LegalSourceFile,
+  RunDocumentRef,
+  RunHistoryRow,
+  RunRow,
+  SummaryClaim,
+} from "@/lib/types";
 
 export const DEV_CASE_ID = "00000000-0000-4000-8000-00000000ca5e";
 const RUN_SUMMARY = "00000000-0000-4000-8000-0000000005a1";
@@ -89,7 +105,28 @@ function run(id: string, task: RunRow["task_type"], extra: Partial<RunRow>): Run
   };
 }
 
+const RUN_RETRIEVAL = "00000000-0000-4000-8000-0000000003e1";
+const RUN_ANALYSIS = "00000000-0000-4000-8000-0000000004a1";
+const RUN_ASK1 = "00000000-0000-4000-8000-0000000005b1";
+const RUN_ASK2 = "00000000-0000-4000-8000-0000000005b2";
+const RUN_ASK3 = "00000000-0000-4000-8000-0000000005b3";
+const RUN_ASK4 = "00000000-0000-4000-8000-0000000005b4";
+const SUMMARY_ID = "00000000-0000-4000-8000-00000000c0de";
+
+// Newest first, as useCaseRuns returns them.
 export const devRuns: RunRow[] = [
+  run(RUN_ASK4, "ask", { status: "running", progress: 40, created_at: ago(1), started_at: ago(1), finished_at: null, duration_ms: null }),
+  run(RUN_ASK3, "ask", {
+    status: "failed",
+    created_at: ago(30),
+    error_code: "dispatch_failed",
+    error_message: "The AI service could not be reached.",
+    duration_ms: 1_200,
+  }),
+  run(RUN_ASK2, "ask", { created_at: ago(60 * 2), duration_ms: 14_000 }),
+  run(RUN_ASK1, "ask", { created_at: ago(60 * 3), duration_ms: 18_500 }),
+  run(RUN_ANALYSIS, "analysis", { created_at: ago(60 * 20), duration_ms: 154_000, params: { analysis_type: "criminal_defense" } }),
+  run(RUN_RETRIEVAL, "retrieval", { created_at: ago(60 * 24), duration_ms: 41_000, params: { summary_id: SUMMARY_ID } }),
   run(RUN_SUMMARY, "summary", {}),
   run(RUN_TIMELINE, "timeline", {}),
 ];
@@ -114,6 +151,8 @@ function cite(owner: { claim?: string; event?: string }, docId: string, file: st
     kind: "document",
     event_id: owner.event ?? null,
     summary_claim_id: owner.claim ?? null,
+    analysis_item_id: null,
+    chat_message_id: null,
     document_id: docId,
     page_number: page,
     file_name: file,
@@ -312,3 +351,313 @@ export const devTimelineCitations: Citation[] = [
 
 export const DEV_SAMPLE_DOC = DOC_POLICE;
 export const DEV_SAMPLE_PDF_URL = "/node_modules/.dev-sample/sample.pdf";
+
+// ---- W3: notes, legal sources, analysis, Q&A, history -----------------------------------
+// Legal texts below are sample wording for the preview only, not quotations of the law.
+
+export const devSummaryVersions: CaseSummary[] = [
+  { id: SUMMARY_ID, run_id: RUN_SUMMARY, version: 1, overview: devSummary.overview, edited_overview: null, created_at: ago(60 * 24 * 2) },
+];
+
+function note(n: string, body: string, extra: Partial<CaseNote> = {}): CaseNote {
+  return {
+    id: `00000000-0000-4000-8000-00000000a0${n.padStart(2, "0")}`,
+    case_id: DEV_CASE_ID,
+    document_id: null,
+    event_id: null,
+    body,
+    created_at: ago(60 * 24),
+    updated_at: ago(60 * 24),
+    ...extra,
+  };
+}
+
+export const devNotes: CaseNote[] = [
+  note("1", "محضر الضبط لم يذكر إذن النيابة بالتفتيش. نتحقق هل صدر إذن قبل الكمين، ونطلب صورة رسمية منه قبل الجلسة.", {
+    document_id: DOC_POLICE,
+    created_at: ago(60 * 5),
+    updated_at: ago(60 * 2),
+  }),
+  note("2", "أسئلة لشاهد الإثبات الثاني:\n- أين كان يقف وقت التفتيش؟\n- من فتح باب السيارة؟\n- متى حُرر المحضر بالضبط؟", {
+    created_at: ago(60 * 24),
+    updated_at: ago(60 * 24),
+  }),
+  note(
+    "3",
+    "تقرير المعمل يذكر الوزن القائم فقط (٣٫٢ جرام) ولا يذكر الوزن الصافي ولا طريقة التحريز. نراجع سلسلة الحيازة من لحظة الضبط حتى وصول العينة إلى المعمل: من تسلّمها، ومتى، وهل الأختام سليمة؟ إن لم يوجد محضر تحريز مفصل فهذه نقطة يجب إثارتها. كذلك نراجع هل التحليل شمل كامل الكمية أم عينة منها فقط، وما نسبة المادة الفعالة إن وُجدت.",
+    { document_id: DOC_LAB, created_at: ago(60 * 26), updated_at: ago(60 * 26) },
+  ),
+];
+
+const LEGAL_FILE: LegalSourceFile = {
+  id: "00000000-0000-4000-8000-0000000f1e01",
+  title: "قانون مكافحة المخدرات وتنظيم استعمالها والاتجار فيها",
+  file_name: "law-182-1960.pdf",
+  source_type: "legislation",
+  law_number: "182",
+  law_year: 1960,
+  version_label: "شامل التعديلات حتى ٢٠٢٤",
+  status: "in_force",
+  effective_from: null,
+  effective_to: null,
+  status_note: "نسخة مجمعة من المكتبة. راجع الجريدة الرسمية عند الشك.",
+};
+
+function legal(n: string, extra: Partial<LegalSource> & Pick<LegalSource, "source_type" | "title" | "content">): LegalSource {
+  return {
+    id: `00000000-0000-4000-8000-00000000150${n}`,
+    file_id: LEGAL_FILE.id,
+    law_number: null,
+    law_year: null,
+    article_number: null,
+    ruling_number: null,
+    judicial_year: null,
+    ruling_date: null,
+    court: null,
+    heading: null,
+    principle_text: null,
+    status: "in_force",
+    effective_from: null,
+    effective_to: null,
+    source_page: null,
+    ...extra,
+  };
+}
+
+export const devLegalSources: LegalSource[] = [
+  legal("1", {
+    source_type: "legislation",
+    title: "قانون مكافحة المخدرات رقم ١٨٢ لسنة ١٩٦٠",
+    law_number: "182",
+    law_year: 1960,
+    article_number: "37",
+    heading: "عقوبة الحيازة بقصد التعاطي",
+    content:
+      "(نص تجريبي للعرض) يعاقب كل من حاز أو أحرز جوهرًا مخدرًا بقصد التعاطي أو الاستعمال الشخصي في غير الأحوال المصرح بها قانونًا، ويجوز للمحكمة بدلًا من العقوبة أن تأمر بإيداع المتهم إحدى المصحات.",
+    source_page: 14,
+  }),
+  legal("2", {
+    source_type: "legislation",
+    title: "قانون الإجراءات الجنائية رقم ١٥٠ لسنة ١٩٥٠",
+    law_number: "150",
+    law_year: 1950,
+    article_number: "41",
+    content:
+      "(نص تجريبي للعرض) لا يجوز لأحد من رجال السلطة الدخول في أي محل مسكون إلا في الأحوال المبينة في القانون، ولا يجوز تفتيش الأشخاص أو الأماكن إلا بإذن مسبب من سلطة التحقيق أو في حالة التلبس.",
+    source_page: 9,
+  }),
+  legal("3", {
+    source_type: "case_law",
+    title: "حكم محكمة النقض – الدائرة الجنائية",
+    ruling_number: "12345",
+    judicial_year: "88",
+    ruling_date: "2019-05-12",
+    court: "محكمة النقض – الدائرة الجنائية",
+    principle_text: "(مبدأ تجريبي) التفتيش الذي يجري بغير إذن من سلطة التحقيق وفي غير حالة تلبس يقع باطلًا، ويبطل الدليل المستمد منه.",
+    content:
+      "(نص تجريبي للعرض) لما كان ذلك، وكان الثابت من الأوراق أن الضابط قام بتفتيش سيارة الطاعن دون أن يكون بيده إذن من النيابة العامة، ودون أن تتوافر في حقه حالة من حالات التلبس، فإن التفتيش يكون قد وقع باطلًا…",
+    source_page: 3,
+  }),
+  legal("4", {
+    source_type: "legislation",
+    title: "قانون الإجراءات الجنائية الجديد رقم ١٧٤ لسنة ٢٠٢٥",
+    law_number: "174",
+    law_year: 2025,
+    article_number: "47",
+    status: "not_yet_in_force",
+    effective_from: "2027-10-01",
+    content: "(نص تجريبي للعرض) يجب أن يكون إذن التفتيش مكتوبًا ومسببًا ومحدد المدة، وأن يُثبت في المحضر رقم الإذن وتاريخه والجهة التي أصدرته.",
+    source_page: 21,
+  }),
+  legal("5", {
+    source_type: "doctrine",
+    title: "محاضرات في شرح قانون الإجراءات الجنائية (نموذج)",
+    heading: "ضمانات التفتيش",
+    content: "(نص تجريبي للعرض) يذهب الفقه إلى أن ضمانات التفتيش ليست مجرد شكليات، بل هي حماية لحرمة الحياة الخاصة، ولذلك يُفسَّر الاستثناء تفسيرًا ضيقًا.",
+    source_page: 112,
+  }),
+];
+
+const L = devLegalSources;
+
+export const devLegalSourceCards: LegalSource[] = devLegalSources.map((s) => ({
+  ...s,
+  legal_source_files: { ...LEGAL_FILE, title: s.title, law_number: s.law_number, law_year: s.law_year },
+}));
+
+function candidate(n: number, src: LegalSource, bucket: LegalCandidate["bucket"], score: number, accepted: boolean | null): LegalCandidate {
+  return {
+    id: `00000000-0000-4000-8000-0000000ca0${String(n).padStart(2, "0")}`,
+    run_id: RUN_RETRIEVAL,
+    legal_source_id: src.id,
+    bucket,
+    rank: n,
+    score,
+    accepted,
+    decided_at: accepted == null ? null : ago(60 * 22),
+    legal_sources: src,
+  };
+}
+
+export const devCandidates: LegalCandidate[] = [
+  candidate(1, L[0], "main", 0.86, true),
+  candidate(2, L[1], "main", 0.81, null),
+  candidate(3, L[2], "main", 0.78, false),
+  candidate(4, L[3], "not_yet_in_force", 0.7, null),
+  candidate(5, L[4], "doctrine", 0.62, null),
+];
+
+export const devAccepted = devCandidates
+  .filter((c) => c.accepted === true)
+  .map((c) => ({ legal_source_id: c.legal_source_id, decided_at: c.decided_at, legal_sources: c.legal_sources }));
+
+let w3Seq = 500;
+function citeTo(
+  owner: { item?: string; message?: string; run: string },
+  target: { doc?: [string, string, number]; legal?: string; note?: string },
+  excerpt: string | null = null,
+): Citation {
+  w3Seq += 1;
+  return {
+    id: `00000000-0000-4000-8000-${String(w3Seq).padStart(12, "0")}`,
+    run_id: owner.run,
+    kind: target.doc ? "document" : target.legal ? "legal_source" : "note",
+    event_id: null,
+    summary_claim_id: null,
+    analysis_item_id: owner.item ?? null,
+    chat_message_id: owner.message ?? null,
+    document_id: target.doc?.[0] ?? null,
+    file_name: target.doc?.[1] ?? null,
+    page_number: target.doc?.[2] ?? null,
+    legal_source_id: target.legal ?? null,
+    note_id: target.note ?? null,
+    quoted_excerpt: excerpt,
+  };
+}
+
+const POLICE: [string, string] = [DOC_POLICE, "محضر الضبط والتفتيش.pdf"];
+const PROSEC: [string, string] = [DOC_PROSEC, "تحقيقات النيابة العامة.pdf"];
+const LAB: [string, string] = [DOC_LAB, "تقرير المعمل الكيماوي.pdf"];
+
+let itemSeq = 0;
+function item(section: AnalysisItem["section"], text: string, basis: AnalysisItem["basis"], flags: AnalysisItem["review_flags"] = []): AnalysisItem {
+  itemSeq += 1;
+  return {
+    id: `00000000-0000-4000-8000-0000000a1${String(itemSeq).padStart(3, "0")}`,
+    run_id: RUN_ANALYSIS,
+    section,
+    ordinal: itemSeq,
+    text,
+    basis,
+    review_status: flags.length ? "needs_review" : "ai_extracted",
+    review_flags: flags,
+  };
+}
+
+export const devAnalysisItems: AnalysisItem[] = [
+  item("facts_summary", "ضُبط المتهم في ١٢ مارس ٢٠٢٦ بكمين طريق النصر، وعُثر بسيارته على لفافة بها مادة يُشتبه في أنها مخدرة.", "explicit"),
+  item("facts_summary", "أنكر المتهم في تحقيقات النيابة صلته بالمضبوطات، وقرر أن السيارة مملوكة لشقيقه.", "explicit"),
+  item("parties", "المتهم (س. م. ع.)، والنقيب (ح. ر.) محرر المحضر، وأمين الشرطة (ك. ف.) شاهد إثبات.", "explicit"),
+  item("charges", "حيازة جوهر مخدر بقصد التعاطي، والمادة المرشحة هي المادة ٣٧ من القانون ١٨٢ لسنة ١٩٦٠.", "explicit"),
+  item("contradictions", "يذكر محضر الضبط أن القبض تم في الكمين الساعة ١١ مساءً، بينما قرر المتهم أنه قُبض عليه من منزله يوم الأربعاء.", "explicit"),
+  item("contradictions", "قرر الضابط أن المتهم حاول الفرار، ولم يرد ذلك في أقوال شاهد الإثبات الثاني.", "inference"),
+  item("defense_points", "الدفع ببطلان التفتيش لعدم وجود إذن من النيابة في الأوراق وعدم توافر حالة تلبس ظاهرة.", "inference"),
+  item("defense_points", "الدفع بالتشكيك في مكان القبض وزمانه استنادًا إلى التناقض بين المحضر وأقوال المتهم.", "inference"),
+  item("defense_points", "التشكيك في سلامة سلسلة الحيازة للعينة المرسلة إلى المعمل.", "inference", ["no_citation"]),
+  item("missing_evidence", "صورة إذن النيابة بالتفتيش إن وُجد، وبيان رقمه وتاريخه.", "inference"),
+  item("missing_evidence", "محضر التحريز وبيان الأختام والوزن الصافي للمضبوطات.", "explicit"),
+  item("follow_up_questions", "هل توجد كاميرات مراقبة في موقع الكمين أو قرب منزل المتهم؟", "inference"),
+];
+
+const A = devAnalysisItems;
+export const devAnalysisCitations: Citation[] = [
+  citeTo({ item: A[0].id, run: RUN_ANALYSIS }, { doc: [...POLICE, 1] }, "وبتفتيش السيارة عثرنا على لفافة"),
+  citeTo({ item: A[1].id, run: RUN_ANALYSIS }, { doc: [...PROSEC, 2] }, "السيارة دي بتاعة أخويا"),
+  citeTo({ item: A[2].id, run: RUN_ANALYSIS }, { doc: [...POLICE, 1] }, "أنا النقيب ح. ر. رئيس قوة الكمين"),
+  citeTo({ item: A[3].id, run: RUN_ANALYSIS }, { doc: [...PROSEC, 3] }),
+  citeTo({ item: A[3].id, run: RUN_ANALYSIS }, { legal: L[0].id }),
+  citeTo({ item: A[4].id, run: RUN_ANALYSIS }, { doc: [...POLICE, 1] }, "إنه في يوم ١٢ / ٣ / ٢٠٢٦ الساعة ١١ مساءً"),
+  citeTo({ item: A[4].id, run: RUN_ANALYSIS }, { doc: [...PROSEC, 2] }, "قبضوا عليا من البيت يوم الأربعاء"),
+  citeTo({ item: A[5].id, run: RUN_ANALYSIS }, { doc: [...POLICE, 2] }),
+  citeTo({ item: A[6].id, run: RUN_ANALYSIS }, { doc: [...POLICE, 1] }),
+  citeTo({ item: A[6].id, run: RUN_ANALYSIS }, { legal: L[0].id }),
+  citeTo({ item: A[6].id, run: RUN_ANALYSIS }, { note: devNotes[0].id }),
+  citeTo({ item: A[7].id, run: RUN_ANALYSIS }, { doc: [...PROSEC, 2] }),
+  citeTo({ item: A[9].id, run: RUN_ANALYSIS }, { note: devNotes[0].id }),
+  citeTo({ item: A[10].id, run: RUN_ANALYSIS }, { doc: [...LAB, 2] }, "الوزن القائم ٣٫٢ جرام"),
+  citeTo({ item: A[11].id, run: RUN_ANALYSIS }, { doc: [...POLICE, 1] }),
+];
+
+function message(id: string, run: string, role: ChatMessage["role"], content: string, minutesAgo: number, extra: Partial<ChatMessage> = {}): ChatMessage {
+  return { id, run_id: run, role, content, not_found: false, review_flags: [], created_at: ago(minutesAgo), ...extra };
+}
+
+export const devMessages: ChatMessage[] = [
+  message("00000000-0000-4000-8000-0000000c5a01", RUN_ASK1, "user", "متى وأين قُبض على المتهم؟", 60 * 3),
+  message(
+    "00000000-0000-4000-8000-0000000c5a02",
+    RUN_ASK1,
+    "assistant",
+    "وفق محضر الضبط، قُبض على المتهم يوم ١٢ مارس ٢٠٢٦ نحو الساعة ١١ مساءً في كمين طريق النصر. لكن المتهم قرر في تحقيقات النيابة أنه قُبض عليه من منزله يوم الأربعاء، وهو تناقض في مكان القبض وزمانه.",
+    60 * 3 - 1,
+  ),
+  message("00000000-0000-4000-8000-0000000c5a03", RUN_ASK2, "user", "هل يذكر المحضر اسم وكيل النيابة الذي أصدر إذن التفتيش؟", 60 * 2),
+  message("00000000-0000-4000-8000-0000000c5a04", RUN_ASK2, "assistant", "لم يُعثر على إجابة في الملفات المختارة.", 60 * 2 - 1, {
+    not_found: true,
+  }),
+  message("00000000-0000-4000-8000-0000000c5a05", RUN_ASK3, "user", "ما الوزن الصافي للمضبوطات؟", 30),
+  message("00000000-0000-4000-8000-0000000c5a06", RUN_ASK4, "user", "هل وقّع المتهم على محضر الضبط؟", 1),
+];
+
+export const devAnswerCitations: Citation[] = [
+  citeTo({ message: devMessages[1].id, run: RUN_ASK1 }, { doc: [...POLICE, 1] }, "إنه في يوم ١٢ / ٣ / ٢٠٢٦ الساعة ١١ مساءً"),
+  citeTo({ message: devMessages[1].id, run: RUN_ASK1 }, { doc: [...PROSEC, 2] }, "قبضوا عليا من البيت يوم الأربعاء"),
+];
+
+const ref = (d: [string, string]): RunDocumentRef => ({ document_id: d[0], file_name: d[1] });
+const ASK_FILES = [ref(POLICE), ref(PROSEC)];
+export const devAskRunFiles = new Map<string, RunDocumentRef[]>([
+  [RUN_ASK1, ASK_FILES],
+  [RUN_ASK2, ASK_FILES],
+  [RUN_ASK3, [ref(LAB)]],
+  [RUN_ASK4, ASK_FILES],
+]);
+
+/** Inputs each run was frozen with (run_documents / run_notes / run_legal_sources). */
+export const devRunInputs: Record<string, { docs: string[]; notes: string[]; legal: string[] }> = {
+  [RUN_ANALYSIS]: { docs: [DOC_POLICE, DOC_PROSEC, DOC_LAB], notes: [devNotes[0].id], legal: [L[0].id] },
+  [RUN_RETRIEVAL]: { docs: [], notes: [], legal: [] },
+  [RUN_ASK4]: { docs: [DOC_POLICE, DOC_PROSEC], notes: [], legal: [] },
+};
+
+export const devHistory: RunHistoryRow[] = devRuns.map((r) => {
+  const docs =
+    r.task_type === "ask"
+      ? (devAskRunFiles.get(r.id) ?? [])
+      : r.task_type === "retrieval"
+        ? []
+        : [ref(POLICE), ref(PROSEC), ref(LAB)];
+  return {
+    run_id: r.id,
+    task_type: r.task_type,
+    status: r.status,
+    attempt: r.attempt,
+    params:
+      r.task_type === "ask"
+        ? { question: devMessages.find((m) => m.run_id === r.id && m.role === "user")?.content ?? "" }
+        : r.params,
+    model_id: r.status === "succeeded" ? "claude-sonnet-5-5" : null,
+    prompt_version: r.status === "succeeded" ? `${r.task_type}-v1.0` : null,
+    created_at: r.created_at,
+    started_at: r.started_at,
+    finished_at: r.finished_at,
+    duration_ms: r.duration_ms,
+    error_code: r.error_code,
+    error_message: r.error_message,
+    documents: docs,
+    note_count: r.id === RUN_ANALYSIS ? 1 : 0,
+    legal_source_count: r.id === RUN_ANALYSIS ? 1 : 0,
+  };
+});
+
+export const DEV_RUNS = { RUN_RETRIEVAL, RUN_ANALYSIS };

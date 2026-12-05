@@ -1,4 +1,13 @@
-import { CalendarClock, Plus, ScrollText, Sparkles } from "lucide-react";
+import {
+  BookOpenText,
+  CalendarClock,
+  MessageCircleQuestion,
+  Plus,
+  Scale,
+  ScrollText,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -7,6 +16,17 @@ import type { CaseRow } from "@/lib/types";
 import { FileChecklist, type ChecklistTask } from "./FileChecklist";
 import { RunStatusCard } from "./RunStatusCard";
 import { useTaskRuns } from "./useCaseRuns";
+
+/** Locale namespace of each task's tab (retrieval lives in the Legal tab). */
+export const taskNs = (task: ChecklistTask) => (task === "retrieval" ? "legal" : task);
+
+const TASK_ICON: Record<ChecklistTask, LucideIcon> = {
+  summary: ScrollText,
+  timeline: CalendarClock,
+  retrieval: Scale,
+  analysis: BookOpenText,
+  ask: MessageCircleQuestion,
+};
 
 /** Why a new run cannot start right now, or null. */
 export function useStartBlocked(caseRow: CaseRow, task: ChecklistTask) {
@@ -60,6 +80,8 @@ export function TaskHeader({
   hasResult,
   checklistOpen,
   onChecklistOpenChange,
+  customStart,
+  regenerateLabel,
   children,
 }: {
   caseRow: CaseRow;
@@ -67,24 +89,28 @@ export function TaskHeader({
   hasResult: boolean;
   checklistOpen: boolean;
   onChecklistOpenChange: (open: boolean) => void;
+  /** The tab renders its own start dialog (Legal, Analysis) instead of the plain checklist. */
+  customStart?: boolean;
+  regenerateLabel?: string;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { latest } = useTaskRuns(caseRow.id, task);
   const blocked = useStartBlocked(caseRow, task);
+  const ns = taskNs(task);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <h2 className="text-xl font-bold">{t(`${task}.title`)}</h2>
-          <p className="max-w-prose text-sm text-muted-foreground">{t(`${task}.subtitle`)}</p>
+          <h2 className="text-xl font-bold">{t(`${ns}.title`)}</h2>
+          <p className="max-w-prose text-sm text-muted-foreground">{t(`${ns}.subtitle`)}</p>
         </div>
         {hasResult && (
           <div className="flex flex-wrap items-center gap-2">
             {children}
             <StartButton
-              label={t(`${task}.regenerate`)}
+              label={regenerateLabel ?? t(`${ns}.regenerate`)}
               icon={<Plus className="size-4" aria-hidden />}
               blocked={blocked}
               onClick={() => onChecklistOpenChange(true)}
@@ -96,7 +122,9 @@ export function TaskHeader({
 
       {latest && <RunStatusCard run={latest} />}
 
-      <FileChecklist caseId={caseRow.id} task={task} open={checklistOpen} onOpenChange={onChecklistOpenChange} />
+      {!customStart && (
+        <FileChecklist caseId={caseRow.id} task={task} open={checklistOpen} onOpenChange={onChecklistOpenChange} />
+      )}
     </div>
   );
 }
@@ -114,7 +142,8 @@ export function TaskEmptyState({
   const { t } = useTranslation();
   const { active } = useTaskRuns(caseRow.id, task);
   const blocked = useStartBlocked(caseRow, task);
-  const Icon = task === "summary" ? ScrollText : CalendarClock;
+  const Icon = TASK_ICON[task];
+  const ns = taskNs(task);
 
   if (active) {
     // The run card above already says what is happening; hint at what will appear here.
@@ -138,10 +167,10 @@ export function TaskEmptyState({
         <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
           <Icon className="size-7" aria-hidden />
         </span>
-        <h3 className="text-lg font-bold">{t(`${task}.emptyTitle`)}</h3>
-        <p className="text-muted-foreground">{t(`${task}.emptyBody`)}</p>
+        <h3 className="text-lg font-bold">{t(`${ns}.emptyTitle`)}</h3>
+        <p className="text-muted-foreground">{t(`${ns}.emptyBody`)}</p>
         <StartButton
-          label={t(`${task}.generate`)}
+          label={t(`${ns}.generate`)}
           icon={<Sparkles className="size-4" aria-hidden />}
           blocked={blocked}
           onClick={onStart}

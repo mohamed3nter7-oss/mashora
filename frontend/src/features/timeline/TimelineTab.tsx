@@ -1,6 +1,7 @@
 import { History } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,7 +21,9 @@ export function TimelineTab() {
   const { caseRow } = useWorkspace();
   const caseId = caseRow.id;
   const [checklistOpen, setChecklistOpen] = useState(false);
-  const [pickedRunId, setPickedRunId] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  // History opens a specific result with ?run=.
+  const [pickedRunId, setPickedRunId] = useState<string | null>(params.get("run"));
 
   const { succeeded, isLoading: runsLoading } = useTaskRuns(caseId, "timeline");
   const current = succeeded.find((r) => r.id === pickedRunId) ?? succeeded[0];

@@ -10,12 +10,16 @@ import { RequireAuth } from "@/components/RequireAuth";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SignInPage } from "@/features/auth/SignInPage";
+import { AnalysisTab } from "@/features/analysis/AnalysisTab";
+import { AskTab } from "@/features/ask/AskTab";
 import { CasesPage } from "@/features/cases/CasesPage";
 import { FilesTab } from "@/features/files/FilesTab";
+import { HistoryTab } from "@/features/history/HistoryTab";
+import { LegalTab } from "@/features/legal/LegalTab";
+import { NotesTab } from "@/features/notes/NotesTab";
 import { SummaryTab } from "@/features/summary/SummaryTab";
 import { TimelineTab } from "@/features/timeline/TimelineTab";
 import { CaseWorkspace } from "@/features/workspace/CaseWorkspace";
-import { ComingSoonTab } from "@/features/workspace/ComingSoonTab";
 import { supabaseConfigured } from "@/lib/supabase";
 import { AuthProvider } from "@/providers/AuthProvider";
 
@@ -44,12 +48,17 @@ const router = createBrowserRouter([
           { path: "files", element: <FilesTab /> },
           { path: "summary", element: <SummaryTab /> },
           { path: "timeline", element: <TimelineTab /> },
-          { path: ":tab", element: <ComingSoonTab /> },
+          { path: "legal", element: <LegalTab /> },
+          { path: "analysis", element: <AnalysisTab /> },
+          { path: "ask", element: <AskTab /> },
+          { path: "notes", element: <NotesTab /> },
+          { path: "history", element: <HistoryTab /> },
+          { path: "*", element: <Navigate to="files" replace /> },
         ],
       },
     ],
   },
-  // Development only: W2 screens with fixture data. Dropped from production builds.
+  // Development only: the case screens with fixture data. Dropped from production builds.
   ...(import.meta.env.DEV
     ? [
         {

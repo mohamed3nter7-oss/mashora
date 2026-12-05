@@ -12,16 +12,23 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link, useParams } from "react-router";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatNumber } from "@/lib/format";
 import type { Citation, ReviewFlag, ReviewStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useOpenLegal } from "@/features/legal/LegalBits";
 import { isUnsupported, sourceFlags, useOpenSource } from "./citations";
 
-/** Citation chips (file · page). A click opens the cited page in the source viewer (UF-07). */
+/**
+ * Citation chips. A file chip opens the cited page in the source viewer (UF-07); a legal
+ * chip opens the source card (S-09); a note chip goes to the note.
+ */
 export function CitationChips({ citations, className }: { citations: Citation[] | undefined; className?: string }) {
   const { t } = useTranslation();
   const open = useOpenSource();
+  const openLegal = useOpenLegal();
+  const { caseId } = useParams();
   if (!citations || citations.length === 0) return null;
   return (
     <ul className={cn("flex flex-wrap gap-1.5", className)}>
@@ -45,12 +52,36 @@ export function CitationChips({ citations, className }: { citations: Citation[] 
             </li>
           );
         }
-        const Icon = c.kind === "legal_source" ? Scale : StickyNote;
+        const legal = c.kind === "legal_source";
+        const Icon = legal ? Scale : StickyNote;
+        const label = legal ? t("review.legalSource") : t("review.note");
+        const chip =
+          "inline-flex h-7 items-center gap-1.5 rounded-full border bg-secondary/60 px-2.5 text-xs font-medium text-foreground/80 transition-colors hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none";
+        if (legal && c.legal_source_id) {
+          return (
+            <li key={c.id}>
+              <button type="button" className={chip} onClick={() => openLegal(c.legal_source_id!)} title={c.quoted_excerpt ?? undefined}>
+                <Icon className="size-3.5" aria-hidden />
+                {label}
+              </button>
+            </li>
+          );
+        }
+        if (!legal && c.note_id && caseId) {
+          return (
+            <li key={c.id}>
+              <Link className={chip} to={`/cases/${caseId}/notes?note=${c.note_id}`} title={c.quoted_excerpt ?? undefined}>
+                <Icon className="size-3.5" aria-hidden />
+                {label}
+              </Link>
+            </li>
+          );
+        }
         return (
           <li key={c.id}>
             <span className="inline-flex h-7 items-center gap-1.5 rounded-full border bg-secondary/60 px-2.5 text-xs font-medium text-muted-foreground">
               <Icon className="size-3.5" aria-hidden />
-              {c.kind === "legal_source" ? t("review.legalSource") : t("review.note")}
+              {label}
             </span>
           </li>
         );

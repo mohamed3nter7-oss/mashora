@@ -4,6 +4,7 @@ import { env, n8nConfigured, supabaseConfigured } from "./env.js";
 import { requireUser } from "./middleware/auth.js";
 import { accessLog, errorHandler, notFoundRoute, rateLimit, requestId } from "./middleware/common.js";
 import { documentsRouter } from "./routes/documents.js";
+import { legalRouter } from "./routes/legal.js";
 import { runsRouter } from "./routes/runs.js";
 
 export function createApp() {
@@ -36,6 +37,7 @@ export function createApp() {
   app.use("/api", requireUser, rateLimit);
   app.use("/api/documents", documentsRouter);
   app.use("/api/runs", runsRouter);
+  app.use("/api/legal", legalRouter);
 
   app.use(notFoundRoute);
   app.use(errorHandler);

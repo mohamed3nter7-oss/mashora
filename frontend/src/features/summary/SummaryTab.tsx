@@ -1,6 +1,7 @@
 import { History } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,14 +22,18 @@ export function SummaryTab() {
   const { caseRow } = useWorkspace();
   const caseId = caseRow.id;
   const [checklistOpen, setChecklistOpen] = useState(false);
+  const [params] = useSearchParams();
   const [pickedId, setPickedId] = useState<string | null>(null);
+  // History opens a specific result with ?run=.
+  const runParam = params.get("run");
 
   const { succeeded, isLoading: runsLoading } = useTaskRuns(caseId, "summary");
   const { versions, isLoading: versionsLoading } = useSummaryVersions(
     caseId,
     succeeded.map((r) => r.id),
   );
-  const current = versions.find((v) => v.id === pickedId) ?? versions[0];
+  const current =
+    versions.find((v) => v.id === pickedId) ?? (pickedId ? undefined : versions.find((v) => v.run_id === runParam)) ?? versions[0];
 
   const claims = useSummaryClaims(caseId, current?.id);
   const citations = useRunCitations(caseId, "summary", current?.run_id);

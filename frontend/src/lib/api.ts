@@ -43,7 +43,8 @@ export async function apiFetch<T>(path: string, init: { method?: "GET" | "POST";
 }
 
 /** Turns any error into a short, translated sentence for the lawyer. */
-export function errorText(t: TFunction, err: unknown): string {
-  const code = err instanceof ApiError ? err.code : "internal_error";
+/** The lawyer-facing text for an error; `fallback` names the code used for non-API errors. */
+export function errorText(t: TFunction, err: unknown, fallback = "internal_error"): string {
+  const code = err instanceof ApiError ? err.code : fallback;
   return t(`errors.${code}`, { defaultValue: t("errors.internal_error") });
 }

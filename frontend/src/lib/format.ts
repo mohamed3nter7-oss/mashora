@@ -63,3 +63,23 @@ export function formatDateRange(
   if (!end || end === start) return a;
   return `${a} – ${formatCalendarDate(end, precision)}`;
 }
+
+/** "45 s", "2 min 5 s", "1 h 3 min": a task's duration in the current language. */
+export function formatDuration(ms: number): string {
+  const unit = (value: number, u: "second" | "minute" | "hour") =>
+    new Intl.NumberFormat(locale(), { style: "unit", unit: u, unitDisplay: "short" }).format(value);
+  const total = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h) return m ? `${unit(h, "hour")} ${unit(m, "minute")}` : unit(h, "hour");
+  if (m) return s ? `${unit(m, "minute")} ${unit(s, "second")}` : unit(m, "minute");
+  return unit(s, "second");
+}
+
+/** Library numbers (article "37 مكرر", law "182", year 1960) in the reader's digits, no grouping. */
+export function localizeDigits(value: string | number): string {
+  const s = String(value);
+  if (i18n.language !== "ar") return s;
+  return s.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+}

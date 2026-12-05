@@ -94,6 +94,8 @@ export interface Citation {
   kind: "document" | "legal_source" | "note";
   event_id: string | null;
   summary_claim_id: string | null;
+  analysis_item_id: string | null;
+  chat_message_id: string | null;
   document_id: string | null;
   page_number: number | null;
   file_name: string | null;
@@ -103,7 +105,7 @@ export interface Citation {
 }
 
 export const CITATION_COLUMNS =
-  "id, run_id, kind, event_id, summary_claim_id, document_id, page_number, file_name, legal_source_id, note_id, quoted_excerpt";
+  "id, run_id, kind, event_id, summary_claim_id, analysis_item_id, chat_message_id, document_id, page_number, file_name, legal_source_id, note_id, quoted_excerpt";
 
 // ---- Summary (S-06) -----------------------------------------------------------
 
@@ -180,3 +182,167 @@ export interface RunDocumentRef {
   document_id: string;
   file_name: string;
 }
+
+// ---- Notes (S-13) -------------------------------------------------------------------
+
+export interface CaseNote {
+  id: string;
+  case_id: string;
+  document_id: string | null;
+  event_id: string | null;
+  body: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const NOTE_COLUMNS = "id, case_id, document_id, event_id, body, created_at, updated_at";
+
+// ---- Legal library and retrieval (S-09, S-10) -----------------------------------------
+// Never select("*") here: legal_sources carries an embedding column the browser may not read.
+
+export type CandidateBucket = "main" | "not_yet_in_force" | "doctrine";
+export type LegalStatus = "in_force" | "not_yet_in_force" | "repealed" | "unknown";
+export type LegalSourceType = "legislation" | "case_law" | "doctrine";
+
+export interface LegalSourceFile {
+  id: string;
+  title: string;
+  file_name: string;
+  source_type: LegalSourceType;
+  law_number: string | null;
+  law_year: number | null;
+  version_label: string | null;
+  status: LegalStatus;
+  effective_from: string | null;
+  effective_to: string | null;
+  status_note: string | null;
+}
+
+export const LEGAL_FILE_COLUMNS =
+  "id, title, file_name, source_type, law_number, law_year, version_label, status, effective_from, effective_to, status_note";
+
+export interface LegalSource {
+  id: string;
+  file_id: string;
+  source_type: LegalSourceType;
+  title: string;
+  law_number: string | null;
+  law_year: number | null;
+  article_number: string | null;
+  ruling_number: string | null;
+  judicial_year: string | null;
+  ruling_date: string | null;
+  court: string | null;
+  heading: string | null;
+  principle_text: string | null;
+  content: string;
+  status: LegalStatus;
+  effective_from: string | null;
+  effective_to: string | null;
+  source_page: number | null;
+  legal_source_files?: LegalSourceFile | null;
+}
+
+export const LEGAL_SOURCE_COLUMNS =
+  "id, file_id, source_type, title, law_number, law_year, article_number, ruling_number, judicial_year, ruling_date, court, heading, principle_text, content, status, effective_from, effective_to, source_page";
+
+export interface LegalCandidate {
+  id: string;
+  run_id: string;
+  legal_source_id: string;
+  bucket: CandidateBucket;
+  rank: number;
+  score: number | null;
+  accepted: boolean | null;
+  decided_at: string | null;
+  legal_sources: LegalSource | null;
+}
+
+export const CANDIDATE_COLUMNS = `id, run_id, legal_source_id, bucket, rank, score, accepted, decided_at, legal_sources(${LEGAL_SOURCE_COLUMNS})`;
+
+/** Same rule as the database function legal_effective_status (status on a given day). */
+export function effectiveLegalStatus(
+  s: Pick<LegalSource, "status" | "effective_from" | "effective_to">,
+  on: Date = new Date(),
+): LegalStatus {
+  const today = on.toISOString().slice(0, 10);
+  if (s.status === "repealed") return "repealed";
+  if (s.effective_to && s.effective_to < today) return "repealed";
+  if (s.status === "not_yet_in_force" && s.effective_from && s.effective_from <= today) return "in_force";
+  if (s.status === "in_force" && s.effective_from && s.effective_from > today) return "not_yet_in_force";
+  return s.status;
+}
+
+/** An article found by GET /api/legal/article. */
+export interface ArticleMatch {
+  legal_source_id: string;
+  title: string;
+  article_number: string;
+  content: string;
+  status: LegalStatus;
+  effective_from: string | null;
+  source_page: number | null;
+}
+
+// ---- Analysis (S-11) ------------------------------------------------------------------
+
+export type AnalysisSection =
+  | "facts_summary"
+  | "parties"
+  | "charges"
+  | "contradictions"
+  | "defense_points"
+  | "missing_evidence"
+  | "follow_up_questions";
+export type AnalysisBasis = "explicit" | "inference";
+
+export interface AnalysisItem {
+  id: string;
+  run_id: string;
+  section: AnalysisSection;
+  ordinal: number;
+  text: string;
+  basis: AnalysisBasis;
+  review_status: ReviewStatus;
+  review_flags: ReviewFlag[];
+}
+
+export const ANALYSIS_COLUMNS = "id, run_id, section, ordinal, text, basis, review_status, review_flags";
+
+// ---- Ask (S-12) -------------------------------------------------------------------------
+
+export interface ChatMessage {
+  id: string;
+  run_id: string | null;
+  role: "user" | "assistant";
+  content: string;
+  not_found: boolean;
+  review_flags: ReviewFlag[];
+  created_at: string;
+}
+
+export const CHAT_COLUMNS = "id, run_id, role, content, not_found, review_flags, created_at";
+
+// ---- History (S-14) ----------------------------------------------------------------------
+
+export interface RunHistoryRow {
+  run_id: string;
+  task_type: TaskType;
+  status: RunStatus;
+  attempt: number;
+  params: Record<string, unknown>;
+  model_id: string | null;
+  prompt_version: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  duration_ms: number | null;
+  error_code: string | null;
+  error_message: string | null;
+  documents: RunDocumentRef[];
+  note_count: number;
+  legal_source_count: number;
+}
+
+export const RUN_HISTORY_COLUMNS =
+  "run_id, task_type, status, attempt, params, model_id, prompt_version, created_at, started_at, finished_at, duration_ms, error_code, error_message, documents, note_count, legal_source_count";

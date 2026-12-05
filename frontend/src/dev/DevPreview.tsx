@@ -1,5 +1,6 @@
-// Development-only screen (/__dev/preview): renders the W2 screens with fixture data so
-// they can be checked without signing in. Excluded from production builds (see App.tsx).
+// Development-only screen (/__dev/preview): renders the case screens with fixture data so
+// they can be checked without signing in. Writes fail (no session) and roll back.
+// Excluded from production builds (see App.tsx).
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -7,38 +8,115 @@ import { BrandMark } from "@/components/BrandMark";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import type { CaseEvent, ReviewStatus, SummaryClaim } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { AnalysisPanel } from "@/features/analysis/AnalysisTab";
+import { AskPanel } from "@/features/ask/AskTab";
+import { messagesKey } from "@/features/ask/useAsk";
 import { documentsKey } from "@/features/files/useCaseDocuments";
+import { HistoryPanel } from "@/features/history/HistoryTab";
+import { LegalSourceCard } from "@/features/legal/LegalSourceCard";
+import { LegalPanel } from "@/features/legal/LegalTab";
+import { acceptedKey, candidatesKey } from "@/features/legal/useLegal";
+import { NotesPanel } from "@/features/notes/NotesTab";
+import { notesKey } from "@/features/notes/useNotes";
 import { groupCitations } from "@/features/review/citations";
 import { ChecklistDialogView, isSelectable } from "@/features/runs/FileChecklist";
 import { RunStatusCard } from "@/features/runs/RunStatusCard";
 import { TaskEmptyState, TaskHeader } from "@/features/runs/TaskHeader";
-import { runsKey } from "@/features/runs/useCaseRuns";
+import { resultsKey, runsKey } from "@/features/runs/useCaseRuns";
 import { SummaryView } from "@/features/summary/SummaryView";
 import { TimelineView } from "@/features/timeline/TimelineView";
 import { SourceViewer } from "@/features/viewer/SourceViewer";
 import {
   DEV_CASE_ID,
+  DEV_RUNS,
   DEV_SAMPLE_PDF_URL,
+  devAccepted,
+  devAnalysisCitations,
+  devAnalysisItems,
+  devAnswerCitations,
+  devAskRunFiles,
+  devCandidates,
   devCase,
   devDocuments,
   devEvents,
+  devHistory,
+  devLegalSourceCards,
+  devLegalSources,
+  devMessages,
+  devNotes,
   devRunCards,
+  devRunInputs,
   devRuns,
   devSummary,
   devSummaryCitations,
   devSummaryDocuments,
+  devSummaryVersions,
   devTimelineCitations,
 } from "./fixtures";
 
-const SECTIONS = ["summary", "timeline", "checklist", "runs", "empty"] as const;
+const SECTIONS = [
+  "summary",
+  "timeline",
+  "legal",
+  "analysis",
+  "ask",
+  "notes",
+  "history",
+  "checklist",
+  "runs",
+  "empty",
+] as const;
 type Section = (typeof SECTIONS)[number];
 
 function seed(qc: QueryClient) {
-  for (const prefix of ["runs", "case-documents", "run-documents", "source-file", "citation", "document-page"]) {
+  for (const prefix of [
+    "runs",
+    "case-documents",
+    "run-history-docs",
+    "source-file",
+    "citation",
+    "document-page",
+    "results",
+    "notes",
+    "legal-source",
+    "legal-sources",
+    "run-history",
+    "run-history-row",
+    "run_documents",
+    "run_notes",
+    "run_legal_sources",
+  ]) {
     qc.setQueryDefaults([prefix], { staleTime: Infinity, refetchInterval: false, retry: false });
   }
-  qc.setQueryData(runsKey(DEV_CASE_ID), devRuns);
-  qc.setQueryData(documentsKey(DEV_CASE_ID), devDocuments);
+  const id = DEV_CASE_ID;
+  qc.setQueryData(runsKey(id), devRuns);
+  qc.setQueryData(documentsKey(id), devDocuments);
+  qc.setQueryData(notesKey(id), devNotes);
+  qc.setQueryData([...resultsKey(id, "summary"), "versions"], devSummaryVersions);
+  // Legal
+  qc.setQueryData(candidatesKey(id, DEV_RUNS.RUN_RETRIEVAL), devCandidates);
+  qc.setQueryData(acceptedKey(id), devAccepted);
+  for (const s of devLegalSourceCards) qc.setQueryData(["legal-source", s.id], s);
+  // Analysis
+  const A = DEV_RUNS.RUN_ANALYSIS;
+  qc.setQueryData([...resultsKey(id, "analysis"), "items", A], devAnalysisItems);
+  qc.setQueryData([...resultsKey(id, "analysis"), "citations", A], devAnalysisCitations);
+  qc.setQueryData(["run-history-row", A], devHistory.find((h) => h.run_id === A));
+  for (const [runId, inputs] of Object.entries(devRunInputs)) {
+    qc.setQueryData(["run_documents", runId], inputs.docs);
+    qc.setQueryData(["run_notes", runId], inputs.notes);
+    qc.setQueryData(["run_legal_sources", runId], inputs.legal);
+  }
+  const legalIds = devRunInputs[A].legal;
+  qc.setQueryData(["legal-sources", legalIds.slice().sort().join(",")], devLegalSources.filter((s) => legalIds.includes(s.id)));
+  // Q&A
+  qc.setQueryData(messagesKey(id), devMessages);
+  const answers = devMessages.filter((m) => m.role === "assistant").map((m) => m.id);
+  qc.setQueryData([...resultsKey(id, "ask"), "citations", answers.join(",")], devAnswerCitations);
+  const askRuns = devMessages.filter((m) => m.role === "user").map((m) => m.run_id!);
+  qc.setQueryData([...resultsKey(id, "ask"), "files", askRuns.join(",")], devAskRunFiles);
+  // History
+  qc.setQueryData(["run-history", id], devHistory);
   for (const c of [...devSummaryCitations, ...devTimelineCitations]) qc.setQueryData(["citation", c.id], c);
   for (const d of devDocuments) {
     for (let page = 1; page <= 3; page++) {
@@ -104,6 +182,11 @@ export default function DevPreview() {
         {section === "summary" && <SummarySection />}
         {section === "timeline" && <TimelineSection />}
         {section === "checklist" && <ChecklistSection />}
+        {section === "legal" && <LegalPanel caseRow={devCase} />}
+        {section === "analysis" && <AnalysisPanel caseRow={devCase} />}
+        {section === "ask" && <AskPanel caseRow={devCase} />}
+        {section === "notes" && <NotesPanel caseRow={devCase} />}
+        {section === "history" && <HistoryPanel caseRow={devCase} />}
         {section === "runs" && (
           <div className="space-y-4">
             {devRunCards.map((r) => (
@@ -115,10 +198,13 @@ export default function DevPreview() {
           <div className="space-y-6">
             <TaskEmptyState caseRow={devCase} task="summary" onStart={() => undefined} />
             <TaskEmptyState caseRow={devCase} task="timeline" onStart={() => undefined} />
+            <TaskEmptyState caseRow={devCase} task="retrieval" onStart={() => undefined} />
+            <TaskEmptyState caseRow={devCase} task="analysis" onStart={() => undefined} />
           </div>
         )}
       </main>
       {sampleReady && <SourceViewer caseId={DEV_CASE_ID} />}
+      <LegalSourceCard />
     </div>
   );
 }
@@ -163,7 +249,7 @@ function TimelineSection() {
 }
 
 function ChecklistSection() {
-  const lastRunAt = devRuns[0].created_at;
+  const lastRunAt = devRuns.find((r) => r.task_type === "timeline")!.created_at;
   const newIds = new Set(devDocuments.filter((d) => d.uploaded_at > lastRunAt).map((d) => d.id));
   const [selected, setSelected] = useState(
     () => new Set(devDocuments.filter((d) => isSelectable(d) && !newIds.has(d.id)).map((d) => d.id)),

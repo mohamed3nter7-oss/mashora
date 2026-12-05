@@ -28,7 +28,7 @@ export function useRunCitations(caseId: string, task: TaskType, runId: string | 
 export function groupCitations(list: Citation[]) {
   const map = new Map<string, Citation[]>();
   for (const c of list) {
-    const owner = c.summary_claim_id ?? c.event_id;
+    const owner = c.summary_claim_id ?? c.event_id ?? c.analysis_item_id ?? c.chat_message_id;
     if (!owner) continue;
     const arr = map.get(owner);
     if (arr) arr.push(c);
