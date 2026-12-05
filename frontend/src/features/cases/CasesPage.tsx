@@ -141,7 +141,7 @@ export function CasesPage() {
                   <span
                     className={cn(
                       "rounded-full px-1.5 text-xs tabular-nums",
-                      filter === key ? "bg-white/15" : "bg-secondary",
+                      filter === key ? "bg-primary-foreground/15" : "bg-secondary",
                     )}
                   >
                     {formatNumber(counts[key])}

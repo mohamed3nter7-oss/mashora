@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const STATUS_TONE: Record<LegalStatus, string> = {
   in_force: "bg-status-ready/10 text-status-ready",
-  not_yet_in_force: "bg-status-review/15 text-[oklch(0.48_0.12_70)]",
+  not_yet_in_force: "bg-status-review/15 text-warn-ink",
   repealed: "bg-status-failed/10 text-status-failed",
   unknown: "bg-secondary text-muted-foreground",
 };

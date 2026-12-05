@@ -411,7 +411,7 @@ function ChecklistRow({
             </span>
             {isNew && (
               <span
-                className="shrink-0 rounded-full bg-brass/25 px-2 py-px text-[11px] font-semibold text-[oklch(0.45_0.09_75)]"
+                className="shrink-0 rounded-full bg-brass/25 px-2 py-px text-[11px] font-semibold text-brass-ink"
                 title={t("checklist.newHint")}
               >
                 {t("common.new")}
@@ -421,7 +421,7 @@ function ChecklistRow({
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
             {meta.join(" · ")}
             {doc.pages_flagged > 0 && (
-              <span className="inline-flex items-center gap-1 text-[oklch(0.5_0.12_70)]">
+              <span className="inline-flex items-center gap-1 text-warn-ink">
                 <AlertTriangle className="size-3" aria-hidden />
                 {t("checklist.flagged", { n: formatNumber(doc.pages_flagged) })}
               </span>

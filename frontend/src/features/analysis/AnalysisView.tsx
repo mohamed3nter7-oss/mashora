@@ -46,7 +46,7 @@ export function AnalysisView({
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
       <div className="min-w-0 space-y-5">
         <p className="flex items-start gap-2.5 rounded-xl border border-status-review/40 bg-status-review/10 px-4 py-3 text-sm font-medium">
-          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-[oklch(0.5_0.12_70)]" aria-hidden />
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warn-ink" aria-hidden />
           {t("analysis.disclaimer")}
         </p>
 
@@ -136,7 +136,7 @@ function BasisBadge({ basis }: { basis: AnalysisBasis }) {
           tabIndex={0}
           className={cn(
             "mt-0.5 inline-flex h-6 shrink-0 cursor-default items-center gap-1 rounded-full px-2 text-[11px] font-semibold",
-            basis === "explicit" ? "bg-primary/10 text-primary" : "bg-[oklch(0.93_0.04_300)] text-[oklch(0.42_0.12_300)]",
+            basis === "explicit" ? "bg-primary/10 text-primary" : "bg-violet-soft text-violet-ink",
           )}
         >
           <Icon className="size-3" aria-hidden />

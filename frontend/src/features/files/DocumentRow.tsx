@@ -88,7 +88,7 @@ export function DocumentRow({ doc }: { doc: CaseDocument }) {
               <TooltipTrigger asChild>
                 <span
                   tabIndex={0}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-full border border-status-review/40 px-2.5 text-xs font-medium text-[oklch(0.5_0.12_70)]"
+                  className="inline-flex h-7 items-center gap-1.5 rounded-full border border-status-review/40 px-2.5 text-xs font-medium text-warn-ink"
                 >
                   <AlertTriangle className="size-3.5" aria-hidden />
                   {t("files.flagged", { n: formatNumber(doc.pages_flagged) })}

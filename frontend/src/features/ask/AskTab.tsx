@@ -230,7 +230,7 @@ function AnswerBubble({ answer, citations }: { answer: ChatMessage; citations: C
     return (
       <div className="space-y-2 rounded-2xl rounded-ss-md border border-status-review/50 bg-status-review/10 px-4 py-3">
         <p className="flex items-center gap-2 font-semibold">
-          <SearchX className="size-4 text-[oklch(0.5_0.12_70)]" aria-hidden />
+          <SearchX className="size-4 text-warn-ink" aria-hidden />
           {t("ask.notFound")}
         </p>
         <p className="text-sm text-muted-foreground">{t("ask.notFoundHint")}</p>

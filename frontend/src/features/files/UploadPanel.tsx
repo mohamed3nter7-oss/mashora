@@ -202,7 +202,7 @@ function QueueRow({
 
       {item.stage === "duplicate" && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-status-review/10 p-2.5">
-          <Copy className="size-4 shrink-0 text-[oklch(0.5_0.12_70)]" aria-hidden />
+          <Copy className="size-4 shrink-0 text-warn-ink" aria-hidden />
           <p className="min-w-0 flex-1 text-sm">{t("files.stage.duplicate", { name: item.duplicateOf })}</p>
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={onUploadDuplicate}>

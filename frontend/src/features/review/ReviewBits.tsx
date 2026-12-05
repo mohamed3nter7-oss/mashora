@@ -150,7 +150,7 @@ function FlagPill({
             "inline-flex h-6 cursor-default items-center gap-1 rounded-full px-2 text-[11px] font-semibold",
             tone === "danger"
               ? "bg-status-failed/10 text-status-failed"
-              : "bg-status-review/15 text-[oklch(0.48_0.12_70)]",
+              : "bg-status-review/15 text-warn-ink",
           )}
         >
           <Icon className="size-3" aria-hidden />
@@ -164,7 +164,7 @@ function FlagPill({
 
 const STATUS_STYLE: Record<ReviewStatus, { icon: LucideIcon; className: string }> = {
   ai_extracted: { icon: FileText, className: "bg-secondary text-muted-foreground" },
-  needs_review: { icon: AlertTriangle, className: "bg-status-review/15 text-[oklch(0.48_0.12_70)]" },
+  needs_review: { icon: AlertTriangle, className: "bg-status-review/15 text-warn-ink" },
   confirmed: { icon: CheckCircle2, className: "bg-status-ready/10 text-status-ready" },
   rejected: { icon: Ban, className: "bg-status-failed/10 text-status-failed" },
 };

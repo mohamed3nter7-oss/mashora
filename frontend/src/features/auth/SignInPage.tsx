@@ -5,6 +5,7 @@ import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { BrandMark } from "@/components/BrandMark";
 import { FullPageSpinner } from "@/components/FullPageSpinner";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,7 +89,7 @@ export function SignInPage() {
     <div className="flex min-h-svh items-center justify-center bg-background p-4 sm:p-8">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border bg-card shadow-xl shadow-primary/5 lg:grid-cols-2">
         {/* Brand panel */}
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-white lg:flex">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy p-10 text-white lg:flex">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_100%_0%,oklch(0.42_0.08_262)_0%,transparent_60%),radial-gradient(90%_60%_at_0%_100%,oklch(0.36_0.07_80/.45)_0%,transparent_70%)]"
@@ -114,7 +115,10 @@ export function SignInPage() {
         <section className="flex flex-col p-6 sm:p-10">
           <div className="mb-8 flex items-center justify-between gap-4">
             <BrandMark className="lg:invisible" />
-            <LanguageSwitch />
+            <div className="flex items-center gap-1">
+              <ThemeToggle />
+              <LanguageSwitch />
+            </div>
           </div>
 
           <div className="my-auto w-full max-w-sm self-center">

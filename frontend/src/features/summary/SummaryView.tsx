@@ -33,7 +33,7 @@ const ROLE_STYLE: Record<PartyRole, string> = {
   victim: "bg-status-processing/10 text-status-processing",
   witness: "bg-status-ready/10 text-status-ready",
   arresting_officer: "bg-primary/10 text-primary",
-  prosecutor: "bg-brass/25 text-[oklch(0.42_0.09_75)]",
+  prosecutor: "bg-brass/25 text-brass-ink",
   other: "bg-secondary text-muted-foreground",
 };
 
@@ -72,7 +72,7 @@ export function SummaryView({
   return (
     <div className="space-y-5">
       <p className="flex items-start gap-2 rounded-xl border border-brass/40 bg-brass/10 px-4 py-2.5 text-sm">
-        <Info className="mt-0.5 size-4 shrink-0 text-[oklch(0.5_0.09_75)]" aria-hidden />
+        <Info className="mt-0.5 size-4 shrink-0 text-brass-ink" aria-hidden />
         {t("review.aiDraft")}
       </p>
 

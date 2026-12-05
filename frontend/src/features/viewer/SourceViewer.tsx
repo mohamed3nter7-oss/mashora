@@ -342,7 +342,7 @@ function QualityWarning({ quality }: { quality: PageQuality | undefined }) {
         "flex items-start gap-2 rounded-xl border p-3 text-sm font-medium",
         quality === "unreadable"
           ? "border-status-failed/40 bg-status-failed/10 text-status-failed"
-          : "border-status-review/50 bg-status-review/15 text-[oklch(0.42_0.11_70)]",
+          : "border-status-review/50 bg-status-review/15 text-warn-ink",
       )}
     >
       <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />

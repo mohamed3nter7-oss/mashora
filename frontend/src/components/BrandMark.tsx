@@ -9,7 +9,7 @@ export function BrandMark({ className, inverted = false }: { className?: string;
       <span
         className={cn(
           "flex size-9 items-center justify-center rounded-xl",
-          inverted ? "bg-white/10 ring-1 ring-white/20" : "bg-primary",
+          inverted ? "bg-white/10 ring-1 ring-white/20" : "bg-navy dark:ring-1 dark:ring-white/10",
         )}
       >
         <Scale className="size-5 text-brass" aria-hidden />

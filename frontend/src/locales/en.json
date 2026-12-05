@@ -35,7 +35,13 @@
     "details": "Details",
     "showMore": "Show more",
     "showLess": "Show less",
-    "done": "Done"
+    "done": "Done",
+    "theme": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -670,5 +676,162 @@
     "question": "“{{q}}”",
     "fromSummary": "From the summary",
     "noMatch": "No tasks of this type."
+  },
+  "landing": {
+    "numberLocale": "en-US",
+    "nav": {
+      "label": "Page sections",
+      "menu": "Menu",
+      "features": "Features",
+      "how": "How it works",
+      "trust": "Why Mashoora"
+    },
+    "cta": {
+      "getStarted": "Get started",
+      "signIn": "Sign in",
+      "openCases": "Open my cases"
+    },
+    "hero": {
+      "eyebrow": "For criminal-defense lawyers in Egypt",
+      "lead": "Upload the case documents and get a summary, parties, facts, a timeline, candidate legal provisions and Cassation principles, plus an analysis of contradictions and weak points. Everything points to its page and passage in the original.",
+      "titleStart": "The whole case file,",
+      "titleAccent": "every fact with its source."
+    },
+    "mock": {
+      "caseTitle": "Case No. 1243 of 2026 — Felonies",
+      "tab": {
+        "files": "Files",
+        "summary": "Summary",
+        "timeline": "Timeline",
+        "legal": "Law"
+      },
+      "summaryTitle": "Case summary",
+      "point1": "The first defendant was arrested at home on 3 March under a prosecution warrant.",
+      "cite1": "Arrest report · p. 4",
+      "point2": "The second prosecution witness stated he saw the incident from his balcony.",
+      "cite2": "Prosecution interrogation · p. 12",
+      "point3": "The report records a night-time arrest, while the warrant gives a later hour.",
+      "cite3": "Prosecution warrant · p. 2",
+      "flag": "Possible contradiction"
+    },
+    "problem": {
+      "eyebrow": "The problem",
+      "title": "A criminal case file is long, and the time before the hearing is short.",
+      "scattered": {
+        "title": "Scattered documents",
+        "body": "Reports, interrogations and expert findings across hundreds of pages, with the key fact buried on one of them."
+      },
+      "noSource": {
+        "title": "Facts without a source",
+        "body": "Quick notes don't say where a fact came from, so time is lost finding it again."
+      },
+      "generic": {
+        "title": "Generic tools that invent",
+        "body": "General AI tools don't know your file or Egyptian law, and can give a confident answer with no basis."
+      }
+    },
+    "features": {
+      "eyebrow": "Features",
+      "title": "Everything you need to understand the case, in one workspace",
+      "lead": "Every result is linked to its source, so you can check it in one click.",
+      "summary": {
+        "title": "Summary, parties and facts",
+        "body": "A structured case summary with the parties and key facts, each point pointing to its page."
+      },
+      "timeline": {
+        "title": "Timeline",
+        "body": "The events of the case in date order, as they appear in the documents."
+      },
+      "legal": {
+        "title": "Provisions and Cassation principles",
+        "body": "Candidate provisions of Egyptian criminal law and relevant Court of Cassation principles, with whether each text is in force."
+      },
+      "analysis": {
+        "title": "On-demand legal analysis",
+        "body": "Spots contradictions between statements, weak points in the evidence, and missing evidence."
+      },
+      "ask": {
+        "title": "Ask the case",
+        "body": "Ask a question about the file and get an answer from the documents you chose, with references."
+      },
+      "notes": {
+        "title": "Your notes",
+        "body": "Keep your notes next to the file, saved in the case workspace."
+      },
+      "cited": "Every point cited"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Three steps from file to understanding",
+      "upload": {
+        "title": "Upload the documents",
+        "body": "PDFs of reports, interrogations and expert findings, in a workspace that is yours alone."
+      },
+      "choose": {
+        "title": "Choose what it reads",
+        "body": "Pick the files and legal sources the assistant may use for each task."
+      },
+      "review": {
+        "title": "Review and decide",
+        "body": "Read the results with their sources, check them, and the decision is always yours."
+      }
+    },
+    "trust": {
+      "eyebrow": "Why Mashoora",
+      "title": "Not just a chat with an AI",
+      "lead": "Mashoora is built for criminal-defense work: precise about sources, limited to what you choose, and private to you.",
+      "citations": {
+        "title": "Page-level citations",
+        "body": "Every important statement points to its page and passage in the original document."
+      },
+      "control": {
+        "title": "You choose the files",
+        "body": "For each task you pick which files and sources the assistant reads, and nothing else."
+      },
+      "library": {
+        "title": "Egyptian criminal-law library",
+        "body": "Legal texts showing whether each one is in force, amended or repealed."
+      },
+      "workspace": {
+        "title": "A private, persistent workspace",
+        "body": "Each case's files stay in your workspace only, with private storage and short-lived links."
+      },
+      "photoAlt": "A lawyer reviewing documents and writing notes",
+      "photoCaption": "Mashoora prepares the material and shows its source; the professional decision stays yours."
+    },
+    "principles": {
+      "title": "Our principles",
+      "decides": {
+        "title": "The lawyer decides",
+        "body": "The assistant suggests; professional judgement is yours."
+      },
+      "noInvent": {
+        "title": "Nothing invented",
+        "body": "No statement without a source in the documents."
+      },
+      "relevance": {
+        "title": "Relevance is not applicability",
+        "body": "A candidate provision needs your judgement to apply."
+      },
+      "reproducible": {
+        "title": "Reviewable",
+        "body": "Every run is saved and can be checked again."
+      }
+    },
+    "final": {
+      "title": "Walk into the hearing knowing your file page by page.",
+      "lead": "Create your account and upload your first case in minutes."
+    },
+    "footer": {
+      "disclaimer": "Mashoora is an assistant for lawyers. It does not give legal advice and never replaces your professional judgement.",
+      "photos": "Photos:",
+      "sep": ", "
+    },
+    "facts": {
+      "citations": "Page and passage citations",
+      "law": "Egyptian criminal law and Cassation principles",
+      "private": "A workspace private to you",
+      "arabic": "Arabic first, with English"
+    }
   }
 }

@@ -30,7 +30,7 @@ export function LegalView({
   return (
     <div className="space-y-5">
       <p className="flex items-start gap-2.5 rounded-xl border border-status-review/40 bg-status-review/10 px-4 py-3 text-sm font-medium">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-[oklch(0.5_0.12_70)]" aria-hidden />
+        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warn-ink" aria-hidden />
         {t("legal.banner")}
       </p>
 

@@ -104,7 +104,7 @@ export function EditableText({
       </div>
       {edited && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full bg-brass/25 px-2 py-0.5 font-semibold text-[oklch(0.45_0.09_75)]">
+          <span className="rounded-full bg-brass/25 px-2 py-0.5 font-semibold text-brass-ink">
             {t("summary.edited")}
           </span>
           <button

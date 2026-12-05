@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { BrandMark } from "@/components/BrandMark";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,6 +53,7 @@ export function AppLayout() {
           </nav>
 
           <div className="ms-auto flex items-center gap-1 sm:gap-2">
+            <ThemeToggle />
             <LanguageSwitch />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -9,7 +9,7 @@ const STYLE: Record<DocStatus, { icon: typeof CheckCircle2; className: string; s
   pending: { icon: CircleDashed, className: "bg-status-pending/10 text-status-pending" },
   processing: { icon: Loader2, className: "bg-status-processing/10 text-status-processing", spin: true },
   ready: { icon: CheckCircle2, className: "bg-status-ready/10 text-status-ready" },
-  needs_review: { icon: AlertTriangle, className: "bg-status-review/15 text-[oklch(0.5_0.12_70)]" },
+  needs_review: { icon: AlertTriangle, className: "bg-status-review/15 text-warn-ink" },
   failed: { icon: XCircle, className: "bg-status-failed/10 text-status-failed" },
 };
 

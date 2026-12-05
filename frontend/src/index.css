@@ -8,33 +8,83 @@
   sessions), brass accent used sparingly. Status colours are reserved for file and
   run states so lawyers learn them once.
 */
+/*
+  Dark mode: the same roles on a deep-ink canvas. Brand surfaces (hero bands, the
+  logo tile, the sign-in panel) use --navy, which stays navy in both themes, so
+  --primary is free to lighten for contrast in dark mode.
+*/
 :root {
+  color-scheme: light;
   --radius: 0.75rem;
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.22 0.03 260);
+  --background: oklch(0.982 0.006 85);
+  --foreground: oklch(0.21 0.03 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.03 260);
+  --card-foreground: oklch(0.21 0.03 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.03 260);
-  --primary: oklch(0.3 0.06 262);
-  --primary-foreground: oklch(0.98 0.005 85);
-  --secondary: oklch(0.955 0.008 85);
-  --secondary-foreground: oklch(0.28 0.04 262);
-  --muted: oklch(0.955 0.008 85);
-  --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.94 0.03 85);
-  --accent-foreground: oklch(0.3 0.06 262);
-  --brass: oklch(0.78 0.1 80);
+  --popover-foreground: oklch(0.21 0.03 262);
+  --primary: oklch(0.29 0.07 264);
+  --primary-foreground: oklch(0.98 0.006 85);
+  --secondary: oklch(0.955 0.01 85);
+  --secondary-foreground: oklch(0.28 0.045 262);
+  --muted: oklch(0.955 0.01 85);
+  --muted-foreground: oklch(0.49 0.025 262);
+  --accent: oklch(0.945 0.035 85);
+  --accent-foreground: oklch(0.29 0.07 264);
+  --brass: oklch(0.77 0.11 78);
+  --navy: oklch(0.27 0.065 264);
+  --navy-foreground: oklch(0.98 0.006 85);
   --destructive: oklch(0.56 0.2 27);
-  --border: oklch(0.9 0.008 85);
-  --input: oklch(0.88 0.01 85);
-  --ring: oklch(0.45 0.08 262);
+  --border: oklch(0.905 0.01 85);
+  --input: oklch(0.88 0.012 85);
+  --ring: oklch(0.45 0.09 264);
 
   --status-pending: oklch(0.55 0.02 260);
   --status-processing: oklch(0.52 0.15 250);
   --status-ready: oklch(0.55 0.13 155);
   --status-review: oklch(0.65 0.14 70);
   --status-failed: oklch(0.56 0.2 27);
+
+  /* Text tints that sit on pale status or brass chips. */
+  --warn-ink: oklch(0.48 0.12 70);
+  --brass-ink: oklch(0.44 0.09 75);
+  --violet-soft: oklch(0.93 0.04 300);
+  --violet-ink: oklch(0.42 0.12 300);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.165 0.022 264);
+  --foreground: oklch(0.94 0.01 85);
+  --card: oklch(0.205 0.026 264);
+  --card-foreground: oklch(0.94 0.01 85);
+  --popover: oklch(0.22 0.028 264);
+  --popover-foreground: oklch(0.94 0.01 85);
+  --primary: oklch(0.8 0.075 262);
+  --primary-foreground: oklch(0.19 0.04 264);
+  --secondary: oklch(0.255 0.028 264);
+  --secondary-foreground: oklch(0.92 0.012 85);
+  --muted: oklch(0.255 0.028 264);
+  --muted-foreground: oklch(0.71 0.022 262);
+  --accent: oklch(0.29 0.04 264);
+  --accent-foreground: oklch(0.94 0.01 85);
+  --brass: oklch(0.8 0.105 80);
+  --navy: oklch(0.235 0.055 264);
+  --navy-foreground: oklch(0.97 0.008 85);
+  --destructive: oklch(0.66 0.19 25);
+  --border: oklch(1 0 0 / 0.1);
+  --input: oklch(1 0 0 / 0.15);
+  --ring: oklch(0.72 0.09 262);
+
+  --status-pending: oklch(0.68 0.02 260);
+  --status-processing: oklch(0.7 0.13 250);
+  --status-ready: oklch(0.72 0.14 155);
+  --status-review: oklch(0.78 0.13 75);
+  --status-failed: oklch(0.68 0.18 27);
+
+  --warn-ink: oklch(0.83 0.12 78);
+  --brass-ink: oklch(0.86 0.09 80);
+  --violet-soft: oklch(0.32 0.06 300);
+  --violet-ink: oklch(0.84 0.08 300);
 }
 
 @theme inline {
@@ -58,6 +108,12 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-brass: var(--brass);
+  --color-navy: var(--navy);
+  --color-navy-foreground: var(--navy-foreground);
+  --color-warn-ink: var(--warn-ink);
+  --color-brass-ink: var(--brass-ink);
+  --color-violet-soft: var(--violet-soft);
+  --color-violet-ink: var(--violet-ink);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);

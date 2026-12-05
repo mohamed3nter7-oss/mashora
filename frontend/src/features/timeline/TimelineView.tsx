@@ -223,7 +223,7 @@ function TimelineRow({
           className={cn(
             "relative z-10 mt-1.5 grid size-9 place-items-center rounded-full border-2 bg-card",
             conflict
-              ? "border-status-review text-[oklch(0.5_0.12_70)]"
+              ? "border-status-review text-warn-ink"
               : lead.review_status === "confirmed"
                 ? "border-status-ready text-status-ready"
                 : "border-primary/30 text-primary",
@@ -243,7 +243,7 @@ function TimelineRow({
 
         {conflict ? (
           <div className="rounded-2xl border-2 border-dashed border-status-review/50 bg-status-review/[0.06] p-3 sm:p-4">
-            <p className="mb-1 flex items-center gap-2 text-sm font-bold text-[oklch(0.45_0.12_70)]">
+            <p className="mb-1 flex items-center gap-2 text-sm font-bold text-warn-ink">
               <GitCompareArrows className="size-4" aria-hidden />
               {t("timeline.conflict")}
             </p>
@@ -275,7 +275,7 @@ function ConflictDate({ nodes }: { nodes: EventNode[] }) {
   return (
     <span className="block text-sm">
       {dated.map((e) => (
-        <span key={e.id} className="block font-semibold text-[oklch(0.45_0.12_70)]">
+        <span key={e.id} className="block font-semibold text-warn-ink">
           {formatCalendarDate(e.date_start!, e.date_precision)}
         </span>
       ))}

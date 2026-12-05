@@ -30,6 +30,12 @@ const queryClient = new QueryClient({
 });
 
 const router = createBrowserRouter([
+  // Public landing page. Lazy so its sections stay out of the main app bundle.
+  {
+    path: "/",
+    hydrateFallbackElement: <FullPageSpinner />,
+    lazy: async () => ({ Component: (await import("@/features/landing/LandingPage")).default }),
+  },
   { path: "/signin", element: <SignInPage /> },
   {
     element: (
@@ -38,10 +44,9 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <Navigate to="/cases" replace /> },
-      { path: "cases", element: <CasesPage /> },
+      { path: "/cases", element: <CasesPage /> },
       {
-        path: "cases/:caseId",
+        path: "/cases/:caseId",
         element: <CaseWorkspace />,
         children: [
           { index: true, element: <Navigate to="files" replace /> },
