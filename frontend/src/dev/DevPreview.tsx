@@ -1,6 +1,7 @@
 // Development-only screen (/__dev/preview): renders the case screens with fixture data so
 // they can be checked without signing in. Writes fail (no session) and roll back.
 // Excluded from production builds (see App.tsx).
+import { useTranslation } from "react-i18next";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -24,6 +25,8 @@ import { RunStatusCard } from "@/features/runs/RunStatusCard";
 import { TaskEmptyState, TaskHeader } from "@/features/runs/TaskHeader";
 import { resultsKey, runsKey } from "@/features/runs/useCaseRuns";
 import { SummaryView } from "@/features/summary/SummaryView";
+import { summaryText, timelineText } from "@/features/review/copyText";
+import { CopyWithReferences } from "@/features/review/CopyWithReferences";
 import { TimelineView } from "@/features/timeline/TimelineView";
 import { SourceViewer } from "@/features/viewer/SourceViewer";
 import {
@@ -210,12 +213,19 @@ export default function DevPreview() {
 }
 
 function SummarySection() {
+  const { t } = useTranslation();
   const [overview, setOverview] = useState<string | null>(null);
   const [claims, setClaims] = useState<SummaryClaim[]>(devSummary.claims);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <TaskHeader caseRow={devCase} task="summary" hasResult checklistOpen={open} onChecklistOpenChange={setOpen} />
+      <TaskHeader caseRow={devCase} task="summary" hasResult checklistOpen={open} onChecklistOpenChange={setOpen}>
+        <CopyWithReferences
+          build={() =>
+            summaryText(t, devCase.title, overview ?? devSummary.overview, claims, groupCitations(devSummaryCitations))
+          }
+        />
+      </TaskHeader>
       <SummaryView
         overview={devSummary.overview}
         editedOverview={overview}
@@ -231,11 +241,14 @@ function SummarySection() {
 }
 
 function TimelineSection() {
+  const { t } = useTranslation();
   const [events, setEvents] = useState<CaseEvent[]>(devEvents);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <TaskHeader caseRow={devCase} task="timeline" hasResult checklistOpen={open} onChecklistOpenChange={setOpen} />
+      <TaskHeader caseRow={devCase} task="timeline" hasResult checklistOpen={open} onChecklistOpenChange={setOpen}>
+        <CopyWithReferences build={() => timelineText(t, devCase.title, events, groupCitations(devTimelineCitations))} />
+      </TaskHeader>
       <TimelineView
         events={events}
         citations={groupCitations(devTimelineCitations)}

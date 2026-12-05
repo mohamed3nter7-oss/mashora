@@ -325,7 +325,12 @@
     "openSource": "Open source: {{file}}, page {{page}}",
     "legalSource": "Legal source",
     "note": "Note",
-    "aiDraft": "AI draft. Check each statement against its source before relying on it."
+    "aiDraft": "AI draft. Check each statement against its source before relying on it.",
+    "copy": "Copy with references",
+    "copyHint": "Copies the text with the file name and page of every reference",
+    "copiedToast": "Copied with references",
+    "copyFailed": "Could not copy. Select the text and copy it yourself.",
+    "refSep": "; "
   },
   "summary": {
     "title": "Case summary",

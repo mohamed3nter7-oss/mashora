@@ -8,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
 import type { CaseRow, RunRow } from "@/lib/types";
 import { useRunCitations } from "@/features/review/citations";
+import { analysisText } from "@/features/review/copyText";
+import { CopyWithReferences } from "@/features/review/CopyWithReferences";
 import { useRunInputIds } from "@/features/runs/FileChecklist";
 import { TaskEmptyState, TaskHeader, useStartBlocked } from "@/features/runs/TaskHeader";
 import { useTaskRuns } from "@/features/runs/useCaseRuns";
@@ -73,6 +75,12 @@ export function AnalysisPanel({ caseRow }: { caseRow: CaseRow }) {
       >
         {succeeded.length > 1 && current && (
           <AnalysisPicker runs={succeeded} value={current.id} onChange={setPickedRunId} />
+        )}
+        {current && (
+          <CopyWithReferences
+            disabled={items.isLoading || citations.isLoading}
+            build={() => analysisText(t, caseRow.title, items.data ?? [], citations.byOwner, legal.data)}
+          />
         )}
         {current && (
           <Button variant="outline" onClick={() => openSetup(current.id)} disabled={!!blocked} title={blocked ?? undefined}>

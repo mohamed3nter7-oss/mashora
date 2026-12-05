@@ -9,6 +9,8 @@ import { errorText } from "@/lib/api";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { CaseSummary } from "@/lib/types";
 import { useRunCitations } from "@/features/review/citations";
+import { summaryText } from "@/features/review/copyText";
+import { CopyWithReferences } from "@/features/review/CopyWithReferences";
 import { TaskEmptyState, TaskHeader } from "@/features/runs/TaskHeader";
 import { useTaskRuns } from "@/features/runs/useCaseRuns";
 import { useRunDocuments } from "@/features/runs/useRunDocuments";
@@ -75,6 +77,20 @@ export function SummaryTab() {
       >
         {versions.length > 1 && current && (
           <VersionPicker versions={versions} value={current.id} onChange={setPickedId} />
+        )}
+        {current && (
+          <CopyWithReferences
+            disabled={claims.isLoading || citations.isLoading}
+            build={() =>
+              summaryText(
+                t,
+                caseRow.title,
+                current.edited_overview ?? current.overview,
+                claims.data ?? [],
+                citations.byOwner,
+              )
+            }
+          />
         )}
       </TaskHeader>
 

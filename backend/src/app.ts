@@ -12,6 +12,13 @@ export function createApp() {
   app.disable("x-powered-by");
   app.set("trust proxy", true);
 
+  app.use((_req, res, next) => {
+    // JSON only: never sniffed, framed or cached by shared caches.
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  });
   app.use(requestId);
   app.use(accessLog);
   app.use(

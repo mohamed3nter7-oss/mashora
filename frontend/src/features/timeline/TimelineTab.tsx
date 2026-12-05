@@ -9,6 +9,8 @@ import { errorText } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import type { CaseEvent, ReviewStatus, RunRow } from "@/lib/types";
 import { useRunCitations } from "@/features/review/citations";
+import { timelineText } from "@/features/review/copyText";
+import { CopyWithReferences } from "@/features/review/CopyWithReferences";
 import { TaskEmptyState, TaskHeader } from "@/features/runs/TaskHeader";
 import { useTaskRuns } from "@/features/runs/useCaseRuns";
 import { useWorkspace } from "@/features/workspace/CaseWorkspace";
@@ -58,6 +60,12 @@ export function TimelineTab() {
       >
         {succeeded.length > 1 && current && (
           <RunPicker runs={succeeded} value={current.id} onChange={setPickedRunId} />
+        )}
+        {current && (
+          <CopyWithReferences
+            disabled={events.isLoading || citations.isLoading}
+            build={() => timelineText(t, caseRow.title, events.data ?? [], citations.byOwner)}
+          />
         )}
       </TaskHeader>
 
