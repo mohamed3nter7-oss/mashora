@@ -1,6 +1,6 @@
 import cors from "cors";
 import express from "express";
-import { env, n8nConfigured, supabaseConfigured } from "./env.js";
+import { n8nConfigured, originAllowed, supabaseConfigured } from "./env.js";
 import { requireUser } from "./middleware/auth.js";
 import { accessLog, errorHandler, notFoundRoute, rateLimit, requestId } from "./middleware/common.js";
 import { documentsRouter } from "./routes/documents.js";
@@ -25,7 +25,7 @@ export function createApp() {
     cors({
       origin(origin, cb) {
         // No Origin header = same-origin or server-to-server call.
-        if (!origin || env.APP_ORIGINS.includes(origin)) return cb(null, true);
+        if (!origin || originAllowed(origin)) return cb(null, true);
         return cb(null, false);
       },
       methods: ["GET", "POST"],
@@ -50,3 +50,6 @@ export function createApp() {
   app.use(errorHandler);
   return app;
 }
+
+// Vercel's Express preset may load this file as the function entry: it needs a default export.
+export default createApp();

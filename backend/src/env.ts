@@ -42,6 +42,26 @@ export const env = {
   },
 };
 
+/**
+ * True when the browser origin may call the API. An APP_ORIGIN entry may hold one "*",
+ * e.g. https://mashoora-web-*-team.vercel.app for Vercel's per-deployment URLs.
+ */
+export function originAllowed(origin: string): boolean {
+  return env.APP_ORIGINS.some((allowed) => {
+    const star = allowed.indexOf("*");
+    if (star === -1) return allowed === origin;
+    const head = allowed.slice(0, star);
+    const tail = allowed.slice(star + 1);
+    const middle = origin.slice(head.length, origin.length - tail.length);
+    return (
+      origin.length > head.length + tail.length &&
+      origin.startsWith(head) &&
+      origin.endsWith(tail) &&
+      /^[a-z0-9-]+$/i.test(middle)
+    );
+  });
+}
+
 export const MAX_FILE_BYTES = 50 * 1024 * 1024; // FR-B1 / P9: 50 MB per file
 export const SIGNED_URL_SECONDS = 300;
 export const N8N_TIMEOUT_MS = 8000;
