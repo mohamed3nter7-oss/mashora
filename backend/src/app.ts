@@ -1,0 +1,41 @@
+import cors from "cors";
+import express from "express";
+import { env, n8nConfigured, supabaseConfigured } from "./env.js";
+import { requireUser } from "./middleware/auth.js";
+import { accessLog, errorHandler, notFoundRoute, rateLimit, requestId } from "./middleware/common.js";
+import { documentsRouter } from "./routes/documents.js";
+
+export function createApp() {
+  const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", true);
+
+  app.use(requestId);
+  app.use(accessLog);
+  app.use(
+    cors({
+      origin(origin, cb) {
+        // No Origin header = same-origin or server-to-server call.
+        if (!origin || env.APP_ORIGINS.includes(origin)) return cb(null, true);
+        return cb(null, false);
+      },
+      methods: ["GET", "POST"],
+      allowedHeaders: ["authorization", "content-type"],
+      exposedHeaders: ["x-request-id"],
+      maxAge: 600,
+    }),
+  );
+  app.use(express.json({ limit: "100kb" }));
+
+  // Public: lets the web app and the team check the deployment. Reveals no values.
+  app.get("/api/health", (_req, res) => {
+    res.json({ ok: true, supabase: supabaseConfigured(), n8n: n8nConfigured() });
+  });
+
+  app.use("/api", requireUser, rateLimit);
+  app.use("/api/documents", documentsRouter);
+
+  app.use(notFoundRoute);
+  app.use(errorHandler);
+  return app;
+}
