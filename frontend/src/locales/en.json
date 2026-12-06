@@ -80,7 +80,13 @@
     "main": "Main",
     "library": "Library requests",
     "admin": "Admin",
-    "profile": "Edit profile"
+    "profile": "Edit profile",
+    "workspace": "Workspace",
+    "dashboard": "Dashboard",
+    "adminGroup": "Administration",
+    "adminLibrary": "Legal library",
+    "adminRequests": "Requests inbox",
+    "openMenu": "Open menu"
   },
   "cases": {
     "title": "My cases",
@@ -243,7 +249,9 @@
     "request_exists": "This request was already sent.",
     "request_not_found": "The request was not found.",
     "run_active_case": "A task is still running in this case. Stop it from the History tab, then delete.",
-    "not_found": "Not found."
+    "not_found": "Not found.",
+    "ingestion_running": "This file is being indexed right now. Wait for it to finish.",
+    "no_stored_file": "This file was added before uploads were stored. Upload it again."
   },
   "config": {
     "title": "App configuration is incomplete",
@@ -901,7 +909,7 @@
   },
   "admin": {
     "title": "Library requests – admin",
-    "subtitle": "Review what lawyers asked for, open the attached files, and set the status. Add accepted sources through the corpus ingestion workflow.",
+    "subtitle": "Review what lawyers asked for, open the attached files, and set the status. Use “Add to library” to index an accepted source.",
     "all": "All",
     "empty": "No requests in this list.",
     "status": "Status",
@@ -931,5 +939,150 @@
     "weakPassword": "This password is too weak. Choose a longer one.",
     "changePassword": "Change password",
     "passwordChanged": "Password changed."
+  },
+  "stage": {
+    "active": "Active",
+    "deferred": "Deferred",
+    "finished": "Finished",
+    "activePlural": "Active cases",
+    "deferredPlural": "Deferred cases",
+    "finishedPlural": "Finished cases",
+    "all": "All open",
+    "filterLabel": "Filter cases by status",
+    "change": "Change status",
+    "dialogTitle": "Case status",
+    "hint": {
+      "active": "Being worked on and heard in court.",
+      "deferred": "Postponed to a later hearing.",
+      "finished": "Judgment issued or the case is closed."
+    },
+    "hearingLabel": "Next hearing date",
+    "hearingHint": "Shown on your dashboard so no session is missed.",
+    "hearingHintDeferred": "The date the case was postponed to. It appears on your dashboard.",
+    "clearDate": "Clear date",
+    "savedToast": "Case status updated.",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "inDays_one": "In {{n}} day",
+    "inDays_other": "In {{n}} days",
+    "passed": "Date passed",
+    "noneInFilter": "No cases with this status."
+  },
+  "dashboard": {
+    "goodMorning": "Good morning",
+    "goodEvening": "Good evening",
+    "greetingName": "{{greeting}}, {{name}}",
+    "intro": "You have {{active}} active cases and {{hearings}} hearings in the next 7 days.",
+    "introEmpty": "Create your first case to see its status and hearings here.",
+    "allCases": "All cases",
+    "overview": "Cases at a glance",
+    "shareOfCases": "{{pct}} of open cases",
+    "noCasesYet": "No cases yet",
+    "hearingsThisWeek": "Hearings this week",
+    "nextSevenDays": "In the next 7 days",
+    "upcomingHearings": "Upcoming hearings",
+    "viewDeferred": "Deferred cases",
+    "noHearings": "No hearings in the next 30 days. Set a hearing date from a case's status.",
+    "noHearingsShort": "No upcoming hearings",
+    "nextHearing": "Next hearing",
+    "caseProgress": "Case status",
+    "openCases": "open cases",
+    "recentCases": "Recently updated",
+    "updated": "Updated {{when}}",
+    "recentTasks": "Latest AI tasks",
+    "noTasks": "No AI task has run yet.",
+    "libraryTitle": "Library requests",
+    "libraryEmpty": "Missing a law or a book? Ask the admin to add it.",
+    "libraryStats": "{{open}} open · {{added}} added to the library",
+    "libraryOpen": "Open requests",
+    "adminTitle": "Administration",
+    "adminStats": "{{pending}} requests waiting · {{indexed}} files in the library"
+  },
+  "adminLibrary": {
+    "title": "Legal library",
+    "subtitle": "Laws, rulings and books the AI searches when it looks for legal texts. Upload a PDF and it is read, split into articles and indexed automatically.",
+    "add": "Add to library",
+    "addFromRequest": "Add to library",
+    "addedToast": "File uploaded. Indexing has started.",
+    "searchPlaceholder": "Search by title, law number or year",
+    "loadError": "The library could not be loaded.",
+    "emptyTitle": "The library is empty",
+    "emptyBody": "Upload the first law as a PDF. It becomes searchable for every lawyer once it is indexed.",
+    "noMatch": "No files match this view.",
+    "stats": {
+      "files": "Files",
+      "indexed": "Indexed",
+      "working": "Indexing now",
+      "articles": "Searchable articles"
+    },
+    "filter": {
+      "all": "All",
+      "indexed": "Searchable",
+      "working": "In progress",
+      "failed": "Failed",
+      "hidden": "Hidden"
+    },
+    "type": {
+      "legislation": "Law or decree",
+      "case_law": "Court rulings",
+      "doctrine": "Legal book"
+    },
+    "legalStatus": {
+      "in_force": "In force",
+      "not_yet_in_force": "Not yet in force",
+      "repealed": "Repealed",
+      "unknown": "Unknown"
+    },
+    "ingestion": {
+      "not_started": "Not indexed",
+      "queued": "Queued",
+      "processing": "Indexing…",
+      "indexed": "Indexed",
+      "failed": "Failed"
+    },
+    "failure": {
+      "dispatch_failed": "The indexing service could not be reached. Try again shortly.",
+      "no_text": "No readable text was found in the PDF. Upload a text PDF (not a scan).",
+      "no_articles": "The text was read but no articles were found. Check that the file is the law itself.",
+      "workflow_error": "Indexing stopped with an error. Try again; if it fails again, check the file.",
+      "generic": "Indexing failed. Try again."
+    },
+    "stuck": "Indexing has been running for more than 30 minutes. It may have stopped; you can start it again.",
+    "hiddenBadge": "Hidden from search",
+    "articles": "{{n}} articles",
+    "pages": "{{n}} pages",
+    "startedAt": "Started {{when}}",
+    "updatedAt": "Updated {{when}}",
+    "actions": "File actions",
+    "viewPdf": "Open PDF",
+    "reindex": "Index again",
+    "retry": "Retry indexing",
+    "show": "Show in search",
+    "hide": "Hide from search",
+    "reindexToast": "Indexing started again.",
+    "shownToast": "The file is searchable again.",
+    "hiddenToast": "The file is hidden from search.",
+    "form": {
+      "title": "Add to the legal library",
+      "description": "The PDF is stored privately, then read and split into articles. Lawyers can search it as soon as indexing finishes.",
+      "file": "PDF file",
+      "useAttachment": "Use the PDF attached to the request",
+      "uploadOther": "Or upload a different PDF",
+      "drop": "Choose a PDF or drop it here",
+      "fileHint": "PDF with selectable text, up to 50 MB.",
+      "fileRequired": "Choose the PDF to add.",
+      "type": "Type",
+      "legalStatus": "Legal status",
+      "name": "Title",
+      "namePlaceholder": {
+        "legislation": "e.g. Narcotics Law",
+        "case_law": "e.g. Court of Cassation – criminal rulings 2024",
+        "doctrine": "e.g. Commentary on the Penal Code"
+      },
+      "effectiveFrom": "In force from",
+      "lawRefRequired": "A law needs its number and year (1800–2100).",
+      "replaceHint": "Uploading a law with the same number and year replaces the earlier copy.",
+      "submit": "Upload and index"
+    }
   }
 }

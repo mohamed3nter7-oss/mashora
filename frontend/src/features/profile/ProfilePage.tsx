@@ -1,6 +1,7 @@
 import { Eye, EyeOff, KeyRound, Loader2, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { PageHeader } from "@/components/PageHeader";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,10 +18,7 @@ export function ProfilePage() {
   const { t } = useTranslation();
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t("profile.title")}</h1>
-        <p className="mt-1 text-muted-foreground">{t("profile.subtitle")}</p>
-      </div>
+      <PageHeader title={t("profile.title")} description={t("profile.subtitle")} />
       <DetailsCard />
       <PasswordCard />
     </div>

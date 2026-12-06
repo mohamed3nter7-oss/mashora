@@ -10,7 +10,7 @@ export function NotFound() {
       <FileQuestion className="size-10 text-muted-foreground" aria-hidden />
       <h1 className="text-xl font-semibold">{t("notFound.title")}</h1>
       <Button asChild>
-        <Link to="/cases">{t("notFound.back")}</Link>
+        <Link to="/dashboard">{t("notFound.back")}</Link>
       </Button>
     </div>
   );

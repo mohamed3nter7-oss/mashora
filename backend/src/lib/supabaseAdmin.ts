@@ -17,3 +17,4 @@ export function supabaseAdmin(): SupabaseClient {
 
 export const CASE_DOCUMENTS_BUCKET = "case-documents";
 export const LIBRARY_REQUESTS_BUCKET = "library-requests";
+export const LEGAL_CORPUS_BUCKET = "legal-corpus";

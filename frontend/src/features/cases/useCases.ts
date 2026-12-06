@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
-import { CASE_COLUMNS, type CaseListRow, type CaseRow, type CaseStatus } from "@/lib/types";
+import { CASE_COLUMNS, type CaseListRow, type CaseRow, type CaseStage, type CaseStatus } from "@/lib/types";
 
 export const casesKey = ["cases"] as const;
 export const caseKey = (id: string) => ["case", id] as const;
@@ -41,6 +41,13 @@ export interface CaseInput {
   description: string | null;
 }
 
+/** What the browser may change on its own case (column grants in the database). */
+export type CasePatch = Partial<CaseInput> & {
+  status?: CaseStatus;
+  stage?: CaseStage;
+  next_hearing_date?: string | null;
+};
+
 export function useCreateCase() {
   const qc = useQueryClient();
   return useMutation({
@@ -57,7 +64,7 @@ export function useCreateCase() {
 export function useUpdateCase() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: Partial<CaseInput> & { status?: CaseStatus } }) => {
+    mutationFn: async ({ id, patch }: { id: string; patch: CasePatch }) => {
       const { data, error } = await supabase.from("cases").update(patch).eq("id", id).select(CASE_COLUMNS).single();
       if (error) throw error;
       return data as CaseRow;

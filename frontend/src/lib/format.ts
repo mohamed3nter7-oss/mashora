@@ -83,3 +83,16 @@ export function localizeDigits(value: string | number): string {
   if (i18n.language !== "ar") return s;
   return s.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
+
+/** "Sunday, 6 December 2026" in the interface language. */
+export function formatLongDate(date: Date): string {
+  return new Intl.DateTimeFormat(locale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(date);
+}
+
+/** Day of month and short month of a calendar date (YYYY-MM-DD), for date tiles. */
+export function calendarParts(iso: string): { day: string; month: string; weekday: string } {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), { ...o, timeZone: "UTC" }).format(date);
+  return { day: f({ day: "numeric" }), month: f({ month: "short" }), weekday: f({ weekday: "short" }) };
+}

@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, ArrowLeft, CalendarDays, Hash, Landmark, Pencil, SearchX, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, CalendarDays, Flag, Hash, Landmark, Pencil, SearchX, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
@@ -14,6 +14,7 @@ import type { CaseRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ArchiveCaseDialog } from "@/features/cases/ArchiveCaseDialog";
 import { CaseFormDialog } from "@/features/cases/CaseFormDialog";
+import { HearingChip, StageBadge, StageDialog } from "@/features/cases/CaseStage";
 import { useCase, useDeleteCase, useUpdateCase } from "@/features/cases/useCases";
 import { useCaseRunsLive } from "@/features/runs/useCaseRuns";
 import { LegalSourceCard } from "@/features/legal/LegalSourceCard";
@@ -42,6 +43,7 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
   const [editOpen, setEditOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [stageOpen, setStageOpen] = useState(false);
   const deleteCase = useDeleteCase();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -109,6 +111,14 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-bold break-words sm:text-3xl">{caseRow.title}</h1>
+              <button
+                type="button"
+                onClick={() => setStageOpen(true)}
+                className="rounded-full outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={t("stage.change")}
+              >
+                <StageBadge stage={caseRow.stage} />
+              </button>
               {archived && <Badge variant="secondary">{t("cases.archivedBadge")}</Badge>}
             </div>
             <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
@@ -128,10 +138,17 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
                 <CalendarDays className="size-4" aria-hidden />
                 {t("cases.created", { date: formatDate(caseRow.created_at) })}
               </span>
+              {caseRow.next_hearing_date && caseRow.stage !== "finished" && (
+                <HearingChip date={caseRow.next_hearing_date} className="text-sm" />
+              )}
             </div>
           </div>
 
           <div className="flex shrink-0 flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setStageOpen(true)}>
+              <Flag className="size-4" aria-hidden />
+              {t("stage.change")}
+            </Button>
             <Button variant="outline" onClick={() => setEditOpen(true)}>
               <Pencil className="size-4" aria-hidden />
               {t("common.edit")}
@@ -197,6 +214,7 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
       <div key={pathname} className="animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none">
         <Outlet context={{ caseRow } satisfies WorkspaceContext} />
       </div>
+      <StageDialog caseRow={caseRow} open={stageOpen} onOpenChange={setStageOpen} />
       <ConfirmDeleteDialog
         open={deleteOpen}
         busy={deleteCase.isPending}

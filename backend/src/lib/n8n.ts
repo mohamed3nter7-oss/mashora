@@ -1,6 +1,7 @@
 import { env, n8nConfigured, N8N_TIMEOUT_MS } from "../env.js";
 
 export type WebhookPath =
+  | "wf-00-ingest"
   | "wf-01-ingest"
   | "wf-02a-summary"
   | "wf-02b-timeline"

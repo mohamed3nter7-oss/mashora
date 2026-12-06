@@ -1,8 +1,9 @@
-import { AlertCircle, Inbox, Loader2, ShieldAlert, UserRound } from "lucide-react";
+import { AlertCircle, Inbox, LibraryBig, Loader2, ShieldAlert, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { FullPageSpinner } from "@/components/FullPageSpinner";
+import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,6 +13,7 @@ import { errorText } from "@/lib/api";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import type { AdminLibraryRequest, LibraryRequestStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { LibraryUploadDialog } from "./LibraryUploadDialog";
 import { RequestCard } from "./RequestBits";
 import { useAdminLibraryRequests, useMe, useReviewLibraryRequest } from "./useLibraryRequests";
 
@@ -25,6 +27,7 @@ export function AdminRequestsPage() {
   const isAdmin = me.data?.is_admin === true;
   const { data, isLoading, isError, refetch } = useAdminLibraryRequests(isAdmin);
   const [filter, setFilter] = useState<Filter>("pending");
+  const [adding, setAdding] = useState<AdminLibraryRequest | null>(null);
 
   const counts = useMemo(() => {
     const c: Record<Filter, number> = { all: 0, pending: 0, in_review: 0, added: 0, rejected: 0 };
@@ -48,10 +51,7 @@ export function AdminRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t("admin.title")}</h1>
-        <p className="mt-1 text-muted-foreground">{t("admin.subtitle")}</p>
-      </div>
+      <PageHeader eyebrow={t("nav.adminGroup")} title={t("admin.title")} description={t("admin.subtitle")} />
 
       <div role="tablist" className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border bg-card p-1">
         {(["pending", "in_review", "added", "rejected", "all"] as const).map((key) => (
@@ -100,15 +100,27 @@ export function AdminRequestsPage() {
       ) : (
         <div className="space-y-4">
           {visible.map((r) => (
-            <AdminRequestCard key={`${r.id}:${r.updated_at}`} request={r} />
+            <AdminRequestCard key={`${r.id}:${r.updated_at}`} request={r} onAddToLibrary={setAdding} />
           ))}
         </div>
       )}
+
+      <LibraryUploadDialog
+        open={Boolean(adding)}
+        onOpenChange={(open) => !open && setAdding(null)}
+        fromRequest={adding}
+      />
     </div>
   );
 }
 
-function AdminRequestCard({ request }: { request: AdminLibraryRequest }) {
+function AdminRequestCard({
+  request,
+  onAddToLibrary,
+}: {
+  request: AdminLibraryRequest;
+  onAddToLibrary: (request: AdminLibraryRequest) => void;
+}) {
   const { t } = useTranslation();
   const review = useReviewLibraryRequest();
   const [status, setStatus] = useState<LibraryRequestStatus>(request.status);
@@ -175,6 +187,12 @@ function AdminRequestCard({ request }: { request: AdminLibraryRequest }) {
           {review.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {t("common.save")}
         </Button>
+        {request.status !== "added" && request.status !== "rejected" && (
+          <Button variant="outline" onClick={() => onAddToLibrary(request)}>
+            <LibraryBig className="size-4" aria-hidden />
+            {t("adminLibrary.addFromRequest")}
+          </Button>
+        )}
         {request.reviewed_at && (
           <span className="text-xs text-muted-foreground">
             {t("admin.lastReviewed", { when: formatDateTime(request.reviewed_at) })}

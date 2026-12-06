@@ -41,6 +41,9 @@ export const devCase: CaseRow = {
   created_at: ago(60 * 24 * 10),
   updated_at: ago(60),
   archived_at: null,
+  stage: "deferred",
+  next_hearing_date: new Date(now + 3 * 86_400_000).toISOString().slice(0, 10),
+  stage_changed_at: ago(60 * 24 * 2),
 };
 
 function doc(id: string, name: string, extra: Partial<CaseDocument>): CaseDocument {

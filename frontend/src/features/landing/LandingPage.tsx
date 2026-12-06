@@ -93,7 +93,7 @@ function PrimaryCtas() {
   if (session) {
     return (
       <Button asChild size="lg" className={BRASS_BUTTON}>
-        <Link to="/cases">
+        <Link to="/dashboard">
           {t("landing.cta.openCases")}
           {arrow}
         </Link>

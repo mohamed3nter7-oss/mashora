@@ -14,13 +14,22 @@ export interface CaseRow {
   created_at: string;
   updated_at: string;
   archived_at: string | null;
+  stage: CaseStage;
+  /** Calendar date (YYYY-MM-DD) of the next session, if the lawyer set one. */
+  next_hearing_date: string | null;
+  stage_changed_at: string;
 }
+
+/** Where the case is in its life: separate from archiving, which only hides it. */
+export type CaseStage = "active" | "deferred" | "finished";
+export const CASE_STAGES: CaseStage[] = ["active", "deferred", "finished"];
 
 export interface CaseListRow extends CaseRow {
   case_documents: { count: number }[];
 }
 
-export const CASE_COLUMNS = "id, title, case_number, court, description, status, created_at, updated_at, archived_at";
+export const CASE_COLUMNS =
+  "id, title, case_number, court, description, status, created_at, updated_at, archived_at, stage, next_hearing_date, stage_changed_at";
 
 export interface CaseDocument {
   id: string;
@@ -377,4 +386,30 @@ export interface AdminLibraryRequest extends LibraryRequest {
   owner_id: string;
   requester_name: string | null;
   requester_email: string | null;
+}
+
+// ---- Legal library (admin) ------------------------------------------------------
+
+export type IngestionStatus = "not_started" | "queued" | "processing" | "indexed" | "failed";
+
+export interface LibraryFile {
+  id: string;
+  file_name: string;
+  title: string | null;
+  source_type: LegalSourceType;
+  law_number: string | null;
+  law_year: number | null;
+  status: LegalStatus;
+  effective_from: string | null;
+  treatment: "index" | "exclude" | string;
+  page_count: number | null;
+  storage_path: string | null;
+  ingestion_status: IngestionStatus;
+  ingestion_message: string | null;
+  ingestion_started_at: string | null;
+  ingested_at: string | null;
+  article_count: number | null;
+  library_request_id: string | null;
+  created_at: string;
+  updated_at: string;
 }

@@ -5,6 +5,7 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { AppLayout } from "@/components/AppLayout";
 import { ConfigError } from "@/components/ConfigError";
 import { FullPageSpinner } from "@/components/FullPageSpinner";
+import { HomeRoute } from "@/components/HomeRoute";
 import { NotFound } from "@/components/NotFound";
 import { RequireAuth } from "@/components/RequireAuth";
 import { Toaster } from "@/components/ui/sonner";
@@ -13,9 +14,11 @@ import { SignInPage } from "@/features/auth/SignInPage";
 import { AnalysisTab } from "@/features/analysis/AnalysisTab";
 import { AskTab } from "@/features/ask/AskTab";
 import { CasesPage } from "@/features/cases/CasesPage";
+import DashboardPage from "@/features/dashboard/DashboardPage";
 import { FilesTab } from "@/features/files/FilesTab";
 import { HistoryTab } from "@/features/history/HistoryTab";
 import { LegalTab } from "@/features/legal/LegalTab";
+import { AdminLibraryPage } from "@/features/library/AdminLibraryPage";
 import { AdminRequestsPage } from "@/features/library/AdminRequestsPage";
 import { LibraryRequestsPage } from "@/features/library/LibraryRequestsPage";
 import { NotesTab } from "@/features/notes/NotesTab";
@@ -33,12 +36,8 @@ const queryClient = new QueryClient({
 });
 
 const router = createBrowserRouter([
-  // Public landing page. Lazy so its sections stay out of the main app bundle.
-  {
-    path: "/",
-    hydrateFallbackElement: <FullPageSpinner />,
-    lazy: async () => ({ Component: (await import("@/features/landing/LandingPage")).default }),
-  },
+  // Visitors see the landing page; signed-in lawyers go to their dashboard.
+  { path: "/", element: <HomeRoute /> },
   { path: "/signin", element: <SignInPage /> },
   {
     element: (
@@ -47,10 +46,12 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
+      { path: "/dashboard", element: <DashboardPage /> },
       { path: "/cases", element: <CasesPage /> },
       { path: "/library-requests", element: <LibraryRequestsPage /> },
       { path: "/profile", element: <ProfilePage /> },
       { path: "/admin/library-requests", element: <AdminRequestsPage /> },
+      { path: "/admin/library", element: <AdminLibraryPage /> },
       {
         path: "/cases/:caseId",
         element: <CaseWorkspace />,
@@ -76,6 +77,25 @@ const router = createBrowserRouter([
           path: "/__dev/preview",
           hydrateFallbackElement: <FullPageSpinner />,
           lazy: async () => ({ Component: (await import("@/dev/DevPreview")).default }),
+        },
+        {
+          path: "/__dev/app",
+          hydrateFallbackElement: <FullPageSpinner />,
+          lazy: async () => {
+            const { DevSeed } = await import("@/dev/DevShell");
+            return {
+              Component: () => (
+                <DevSeed>
+                  <AppLayout />
+                </DevSeed>
+              ),
+            };
+          },
+          children: [
+            { path: "dashboard", element: <DashboardPage /> },
+            { path: "cases", element: <CasesPage /> },
+            { path: "admin-library", element: <AdminLibraryPage /> },
+          ],
         },
       ]
     : []),

@@ -1,6 +1,7 @@
 import { AlertCircle, BookPlus, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LibraryRequestDialog } from "./LibraryRequestDialog";
@@ -16,18 +17,18 @@ export function LibraryRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1 className="text-2xl font-bold sm:text-3xl">{t("library.title")}</h1>
-          <p className="mt-1 text-muted-foreground">{t("library.subtitle")}</p>
-        </div>
-        {!empty && (
-          <Button size="lg" onClick={() => setOpen(true)}>
-            <Plus className="size-4" aria-hidden />
-            {t("library.new")}
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title={t("library.title")}
+        description={t("library.subtitle")}
+        actions={
+          !empty && (
+            <Button size="lg" onClick={() => setOpen(true)}>
+              <Plus className="size-4" aria-hidden />
+              {t("library.new")}
+            </Button>
+          )
+        }
+      />
 
       {isLoading ? (
         <div className="space-y-4">

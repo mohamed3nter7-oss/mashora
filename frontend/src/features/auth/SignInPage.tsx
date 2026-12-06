@@ -17,7 +17,7 @@ type Mode = "signin" | "signup";
 
 /** Only same-app paths are allowed as a return target after sign-in. */
 function safeNext(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/cases";
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/dashboard";
   return value;
 }
 
@@ -65,7 +65,7 @@ export function SignInPage() {
           setError(err.message);
           return;
         }
-        if (data.session) navigate("/cases", { replace: true });
+        if (data.session) navigate("/dashboard", { replace: true });
         else setConfirmSentTo(email.trim());
       }
     } finally {

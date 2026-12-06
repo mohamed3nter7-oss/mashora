@@ -3,6 +3,7 @@ import express from "express";
 import { n8nConfigured, originAllowed, supabaseConfigured } from "./env.js";
 import { requireUser } from "./middleware/auth.js";
 import { accessLog, errorHandler, notFoundRoute, rateLimit, requestId } from "./middleware/common.js";
+import { adminLibraryRouter } from "./routes/adminLibrary.js";
 import { casesRouter } from "./routes/cases.js";
 import { documentsRouter } from "./routes/documents.js";
 import { legalRouter } from "./routes/legal.js";
@@ -50,6 +51,7 @@ export function createApp() {
   app.use("/api/legal", legalRouter);
   app.use("/api/library-requests", libraryRequestsRouter);
   app.use("/api/admin/library-requests", requireAdmin, adminLibraryRequestsRouter);
+  app.use("/api/admin/library", requireAdmin, adminLibraryRouter);
 
   // What the web app needs to know about the signed-in user beyond their session.
   app.get("/api/me", async (req, res, next) => {

@@ -81,7 +81,7 @@ export function LandingNav() {
           <LanguageSwitch />
           {session ? (
             <Button asChild size="sm" className="hidden sm:inline-flex">
-              <Link to="/cases">{t("landing.cta.openCases")}</Link>
+              <Link to="/dashboard">{t("landing.cta.openCases")}</Link>
             </Button>
           ) : (
             <>
@@ -121,7 +121,7 @@ export function LandingNav() {
               <div className="mt-auto flex flex-col gap-2">
                 {session ? (
                   <Button asChild size="lg">
-                    <Link to="/cases">{t("landing.cta.openCases")}</Link>
+                    <Link to="/dashboard">{t("landing.cta.openCases")}</Link>
                   </Button>
                 ) : (
                   <>
