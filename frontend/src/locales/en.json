@@ -73,7 +73,10 @@
   },
   "nav": {
     "cases": "Cases",
-    "account": "Account"
+    "account": "Account",
+    "main": "Main",
+    "library": "Library requests",
+    "admin": "Admin"
   },
   "cases": {
     "title": "My cases",
@@ -221,7 +224,12 @@
     "run_active": "This task is already running for this case. Wait for it or stop it.",
     "run_not_found": "The task was not found.",
     "not_active": "This task has already finished.",
-    "note_failed": "The note could not be saved. Try again."
+    "note_failed": "The note could not be saved. Try again.",
+    "forbidden": "You do not have access to this page.",
+    "pdf_only": "Only PDF files can be attached.",
+    "too_many_open_requests": "You have many open requests. Wait for the admin to review them first.",
+    "request_exists": "This request was already sent.",
+    "request_not_found": "The request was not found."
   },
   "config": {
     "title": "App configuration is incomplete",
@@ -702,23 +710,6 @@
       "titleStart": "The whole case file,",
       "titleAccent": "every fact with its source."
     },
-    "mock": {
-      "caseTitle": "Case No. 1243 of 2026 — Felonies",
-      "tab": {
-        "files": "Files",
-        "summary": "Summary",
-        "timeline": "Timeline",
-        "legal": "Law"
-      },
-      "summaryTitle": "Case summary",
-      "point1": "The first defendant was arrested at home on 3 March under a prosecution warrant.",
-      "cite1": "Arrest report · p. 4",
-      "point2": "The second prosecution witness stated he saw the incident from his balcony.",
-      "cite2": "Prosecution interrogation · p. 12",
-      "point3": "The report records a night-time arrest, while the warrant gives a later hour.",
-      "cite3": "Prosecution warrant · p. 2",
-      "flag": "Possible contradiction"
-    },
     "problem": {
       "eyebrow": "The problem",
       "title": "A criminal case file is long, and the time before the hearing is short.",
@@ -837,6 +828,73 @@
       "law": "Egyptian criminal law and Cassation principles",
       "private": "A workspace private to you",
       "arabic": "Arabic first, with English"
+    },
+    "panel": {
+      "title": "Case workspace",
+      "upload": "Upload the case file: PDF, JPG or PNG",
+      "cited": "Results point to the page and passage in your documents."
     }
+  },
+  "library": {
+    "title": "Library requests",
+    "subtitle": "Missing a law, a Cassation collection or a legal book? Ask the admin to add it to the legal library, and attach the PDF if you have it.",
+    "new": "New request",
+    "emptyTitle": "No requests yet",
+    "emptyBody": "When a law or a book you need is not in the library, send a request here. You will see the admin's reply on this page.",
+    "loadError": "The requests could not be loaded.",
+    "sentToast": "Request sent to the admin.",
+    "adminReply": "Admin's reply",
+    "lawRef": "Law No. {{number}} of {{year}}",
+    "requestThisLaw": "Request this law for the library",
+    "kind": {
+      "law": "Law or decree",
+      "cassation": "Cassation principles",
+      "book": "Legal book",
+      "other": "Other"
+    },
+    "status": {
+      "pending": "Pending",
+      "in_review": "In review",
+      "added": "Added to library",
+      "rejected": "Declined"
+    },
+    "form": {
+      "title": "Request a source for the library",
+      "description": "The admin reviews every request. Accepted sources are added to the legal library for all lawyers.",
+      "kind": "Type",
+      "name": "Title",
+      "namePlaceholder": {
+        "law": "e.g. Egyptian Penal Code",
+        "cassation": "e.g. Criminal Chamber rulings, judicial year 90",
+        "book": "e.g. Commentary on the Criminal Procedure Code – author",
+        "other": "What should be added?"
+      },
+      "nameRequired": "Write the title of what you need.",
+      "lawNumber": "Law number",
+      "lawYear": "Year",
+      "yearInvalid": "Write a year between 1800 and 2100.",
+      "link": "Link to the source",
+      "linkInvalid": "The link must start with http:// or https://",
+      "details": "Details",
+      "detailsPlaceholder": "Which articles or chapters you need, the edition, or why it matters.",
+      "attach": "PDF file",
+      "attachButton": "Attach a PDF",
+      "attachHint": "PDF only, up to 50 MB. Only the admin can open it.",
+      "removeFile": "Remove file",
+      "send": "Send request",
+      "uploading": "Uploading…"
+    }
+  },
+  "admin": {
+    "title": "Library requests – admin",
+    "subtitle": "Review what lawyers asked for, open the attached files, and set the status. Add accepted sources through the corpus ingestion workflow.",
+    "all": "All",
+    "empty": "No requests in this list.",
+    "status": "Status",
+    "note": "Reply to the lawyer",
+    "notePlaceholder": "Optional. The lawyer sees this note with the status.",
+    "savedToast": "Request updated.",
+    "unknownUser": "Unknown user",
+    "lastReviewed": "Last reviewed {{when}}"
   }
 }

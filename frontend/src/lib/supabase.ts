@@ -11,3 +11,4 @@ export const supabase = createClient(SUPABASE_URL || "http://localhost", SUPABAS
 });
 
 export const CASE_DOCUMENTS_BUCKET = "case-documents";
+export const LIBRARY_REQUESTS_BUCKET = "library-requests";

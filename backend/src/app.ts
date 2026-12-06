@@ -5,6 +5,7 @@ import { requireUser } from "./middleware/auth.js";
 import { accessLog, errorHandler, notFoundRoute, rateLimit, requestId } from "./middleware/common.js";
 import { documentsRouter } from "./routes/documents.js";
 import { legalRouter } from "./routes/legal.js";
+import { adminLibraryRequestsRouter, isAdmin, libraryRequestsRouter, requireAdmin } from "./routes/libraryRequests.js";
 import { runsRouter } from "./routes/runs.js";
 
 export function createApp() {
@@ -45,6 +46,17 @@ export function createApp() {
   app.use("/api/documents", documentsRouter);
   app.use("/api/runs", runsRouter);
   app.use("/api/legal", legalRouter);
+  app.use("/api/library-requests", libraryRequestsRouter);
+  app.use("/api/admin/library-requests", requireAdmin, adminLibraryRequestsRouter);
+
+  // What the web app needs to know about the signed-in user beyond their session.
+  app.get("/api/me", async (req, res, next) => {
+    try {
+      res.json({ user_id: req.userId, is_admin: await isAdmin(req.userId) });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   app.use(notFoundRoute);
   app.use(errorHandler);

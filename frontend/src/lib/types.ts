@@ -346,3 +346,35 @@ export interface RunHistoryRow {
 
 export const RUN_HISTORY_COLUMNS =
   "run_id, task_type, status, attempt, params, model_id, prompt_version, created_at, started_at, finished_at, duration_ms, error_code, error_message, documents, note_count, legal_source_count";
+
+// ---- Library requests ---------------------------------------------------------
+
+export type LibraryRequestKind = "law" | "cassation" | "book" | "other";
+export type LibraryRequestStatus = "pending" | "in_review" | "added" | "rejected";
+
+export interface LibraryRequest {
+  id: string;
+  kind: LibraryRequestKind;
+  title: string;
+  law_number: string | null;
+  law_year: number | null;
+  source_url: string | null;
+  details: string | null;
+  attachment_name: string | null;
+  attachment_size: number | null;
+  status: LibraryRequestStatus;
+  admin_note: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const LIBRARY_REQUEST_COLUMNS =
+  "id, kind, title, law_number, law_year, source_url, details, attachment_name, attachment_size, status, admin_note, reviewed_at, created_at, updated_at";
+
+/** Admin view: the request plus who sent it. */
+export interface AdminLibraryRequest extends LibraryRequest {
+  owner_id: string;
+  requester_name: string | null;
+  requester_email: string | null;
+}

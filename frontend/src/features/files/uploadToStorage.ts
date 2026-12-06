@@ -17,11 +17,12 @@ export function uploadToStorage(
   contentType: string,
   accessToken: string,
   onProgress: (fraction: number) => void,
+  bucket: string = CASE_DOCUMENTS_BUCKET,
 ): { promise: Promise<void>; abort: () => void } {
   const xhr = new XMLHttpRequest();
   const promise = new Promise<void>((resolve, reject) => {
     const encoded = path.split("/").map(encodeURIComponent).join("/");
-    xhr.open("POST", `${SUPABASE_URL}/storage/v1/object/${CASE_DOCUMENTS_BUCKET}/${encoded}`);
+    xhr.open("POST", `${SUPABASE_URL}/storage/v1/object/${bucket}/${encoded}`);
     xhr.setRequestHeader("authorization", `Bearer ${accessToken}`);
     xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
     xhr.setRequestHeader("x-upsert", "false");

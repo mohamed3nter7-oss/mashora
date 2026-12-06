@@ -1,10 +1,11 @@
-import { BookOpenCheck, Loader2, Search, SearchX } from "lucide-react";
+import { BookOpenCheck, BookPlus, Loader2, Search, SearchX } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { LibraryRequestDialog } from "@/features/library/LibraryRequestDialog";
 import { errorText } from "@/lib/api";
 import { localizeDigits } from "@/lib/format";
 import { LegalStatusBadge, pageLabel, useOpenLegal } from "./LegalBits";
@@ -33,6 +34,7 @@ export function ArticleLookup() {
   const [article, setArticle] = useState("");
   const [query, setQuery] = useState<ArticleQuery | null>(null);
   const lookup = useArticleLookup(query);
+  const [requestOpen, setRequestOpen] = useState(false);
 
   const preset = LAWS.find((l) => l.key === law);
   const lawNumber = preset ? preset.number : number.trim();
@@ -121,6 +123,10 @@ export function ArticleLookup() {
                   })}
                 </p>
                 <p className="text-muted-foreground">{t("legal.lookup.notFoundHint")}</p>
+                <Button variant="link" size="sm" className="h-auto gap-1.5 px-0" onClick={() => setRequestOpen(true)}>
+                  <BookPlus className="size-4" aria-hidden />
+                  {t("library.requestThisLaw")}
+                </Button>
               </div>
             </div>
           ) : (
@@ -145,6 +151,20 @@ export function ArticleLookup() {
           )}
         </div>
       )}
+      <LibraryRequestDialog
+        open={requestOpen}
+        onOpenChange={setRequestOpen}
+        initial={
+          query
+            ? {
+                kind: "law",
+                title: preset ? t(`legal.lookup.laws.${preset.key}`) : "",
+                law_number: query.law_number,
+                law_year: query.law_year,
+              }
+            : undefined
+        }
+      />
     </section>
   );
 }

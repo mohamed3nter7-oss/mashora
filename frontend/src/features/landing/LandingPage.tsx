@@ -28,7 +28,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
-import { HeroMock } from "./HeroMock";
+import { HeroPanel } from "./HeroPanel";
 import { LandingNav } from "./LandingNav";
 
 /** Photos are stored in public/landing so the page works offline. Credits appear in the footer. */
@@ -154,7 +154,7 @@ function Hero() {
           <p className="mt-6 text-xs text-white/55">{t("auth.panelFootnote")}</p>
         </div>
         <div className={cn(REVEAL, "delay-200")}>
-          <HeroMock />
+          <HeroPanel />
         </div>
       </div>
     </section>

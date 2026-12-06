@@ -1,4 +1,4 @@
-import { FolderOpen, LogOut } from "lucide-react";
+import { BookPlus, FolderOpen, LogOut, ShieldCheck, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { BrandMark } from "@/components/BrandMark";
@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useMe } from "@/features/library/useLibraryRequests";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 
@@ -28,6 +29,12 @@ export function AppLayout() {
   const navigate = useNavigate();
   const email = session?.user.email ?? "";
   const name = profile?.full_name || email;
+  const isAdmin = useMe().data?.is_admin === true;
+  const links: { to: string; label: string; icon: LucideIcon }[] = [
+    { to: "/cases", label: t("nav.cases"), icon: FolderOpen },
+    { to: "/library-requests", label: t("nav.library"), icon: BookPlus },
+    ...(isAdmin ? [{ to: "/admin/library-requests", label: t("nav.admin"), icon: ShieldCheck }] : []),
+  ];
 
   return (
     <div className="min-h-svh">
@@ -37,19 +44,22 @@ export function AppLayout() {
             <BrandMark />
           </Link>
 
-          <nav className="ms-2 hidden sm:block" aria-label={t("nav.cases")}>
-            <NavLink
-              to="/cases"
-              className={({ isActive }) =>
-                cn(
-                  "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  isActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
-                )
-              }
-            >
-              <FolderOpen className="size-4" aria-hidden />
-              {t("nav.cases")}
-            </NavLink>
+          <nav className="ms-2 hidden items-center gap-1 md:flex" aria-label={t("nav.main")}>
+            {links.map((l) => (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                className={({ isActive }) =>
+                  cn(
+                    "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    isActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
+                  )
+                }
+              >
+                <l.icon className="size-4" aria-hidden />
+                {l.label}
+              </NavLink>
+            ))}
           </nav>
 
           <div className="ms-auto flex items-center gap-1 sm:gap-2">
@@ -74,6 +84,14 @@ export function AppLayout() {
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                {/* The header nav is hidden on small screens; the same links live here. */}
+                {links.map((l) => (
+                  <DropdownMenuItem key={l.to} className="md:hidden" onSelect={() => navigate(l.to)}>
+                    <l.icon className="size-4" aria-hidden />
+                    {l.label}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator className="md:hidden" />
                 <DropdownMenuItem
                   onSelect={async () => {
                     await signOut();
