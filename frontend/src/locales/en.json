@@ -86,7 +86,9 @@
     "adminGroup": "Administration",
     "adminLibrary": "Legal library",
     "adminRequests": "Requests inbox",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar"
   },
   "cases": {
     "title": "My cases",

@@ -6,10 +6,14 @@ import {
   Library,
   LogOut,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
   UserRoundPen,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
 import { BrandMark } from "@/components/BrandMark";
@@ -27,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCases } from "@/features/cases/useCases";
 import { useAdminLibraryRequests, useMe } from "@/features/library/useLibraryRequests";
 import { formatLongDate, formatNumber } from "@/lib/format";
@@ -61,6 +66,7 @@ export function AppLayout() {
   const scrolled = useScrolled();
   const { pathname } = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   // One transition per page; a case's tabs animate inside the workspace instead.
   const pageKey = pathname.split("/").slice(0, 3).join("/");
 
@@ -94,19 +100,19 @@ export function AppLayout() {
     navigate("/signin", { replace: true });
   }
 
-  const sidebar = (
-    <SidebarContent
-      groups={groups}
-      name={name}
-      email={email}
-      onNavigate={() => setDrawerOpen(false)}
-      onSignOut={handleSignOut}
-    />
-  );
+  const sidebarProps = { groups, name, email, onSignOut: handleSignOut };
 
   return (
-    <div className="min-h-svh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-svh border-e border-white/5 bg-navy text-navy-foreground lg:block dark:border-white/10 dark:bg-[oklch(0.2_0.045_264)]">{sidebar}</aside>
+    <div
+      className="min-h-svh transition-[grid-template-columns] duration-300 ease-out motion-reduce:transition-none lg:grid lg:grid-cols-[var(--sidebar-w)_minmax(0,1fr)]"
+      style={{ "--sidebar-w": collapsed ? "4.5rem" : "17rem" } as CSSProperties}
+    >
+      <aside
+        data-collapsed={collapsed || undefined}
+        className="sticky top-0 hidden h-svh border-e border-white/5 bg-navy text-navy-foreground lg:block dark:border-white/10 dark:bg-[oklch(0.2_0.045_264)]"
+      >
+        <SidebarContent {...sidebarProps} collapsed={collapsed} onToggle={toggleCollapsed} onNavigate={() => {}} />
+      </aside>
 
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent
@@ -115,7 +121,7 @@ export function AppLayout() {
         >
           <SheetTitle className="sr-only">{t("nav.main")}</SheetTitle>
           <SheetDescription className="sr-only">{t("app.tagline")}</SheetDescription>
-          {sidebar}
+          <SidebarContent {...sidebarProps} onNavigate={() => setDrawerOpen(false)} />
         </SheetContent>
       </Sheet>
 
@@ -196,20 +202,97 @@ export function AppLayout() {
   );
 }
 
+/** Where the desktop sidebar's open/closed choice is kept between visits. */
+const SIDEBAR_KEY = "mashoora.sidebar";
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === "collapsed";
+  } catch {
+    return false;
+  }
+}
+
+/** Desktop sidebar open or folded to icons; remembered, and Ctrl/⌘+B toggles it. */
+function useSidebarCollapsed() {
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? "collapsed" : "open");
+    } catch {
+      // Private mode: the choice just isn't remembered.
+    }
+  }, [collapsed]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "b") {
+        const el = e.target as HTMLElement | null;
+        if (el?.closest("input, textarea, [contenteditable='true']")) return;
+        e.preventDefault();
+        setCollapsed((c) => !c);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return [collapsed, () => setCollapsed((c) => !c)] as const;
+}
+
+/** A label shown beside an icon-only sidebar control. */
+function SideTip({ show, label, children }: { show: boolean; label: string; children: ReactNode }) {
+  const { i18n } = useTranslation();
+  if (!show) return <>{children}</>;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side={i18n.language === "ar" ? "left" : "right"} sideOffset={10}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 function SidebarContent({
   groups,
   name,
   email,
+  collapsed = false,
+  onToggle,
   onNavigate,
   onSignOut,
 }: {
   groups: { label: string; items: NavItem[] }[];
   name: string;
   email: string;
+  /** Icons only (desktop). The phone drawer is always open. */
+  collapsed?: boolean;
+  /** Shows the collapse button; left out in the phone drawer. */
+  onToggle?: () => void;
   onNavigate: () => void;
   onSignOut: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const rtl = i18n.language === "ar";
+  const ToggleIcon = collapsed ? (rtl ? PanelRightOpen : PanelLeftOpen) : rtl ? PanelRightClose : PanelLeftClose;
+  const toggleLabel = collapsed ? t("nav.expandSidebar") : t("nav.collapseSidebar");
+
+  const toggle = onToggle && (
+    <SideTip show label={`${toggleLabel} (Ctrl+B)`}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={toggleLabel}
+        aria-expanded={!collapsed}
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-navy-foreground/60 transition-colors outline-none hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-brass"
+      >
+        <ToggleIcon className="size-4.5" aria-hidden />
+      </button>
+    </SideTip>
+  );
+
   return (
     <div className="relative flex h-full flex-col overflow-hidden">
       {/* A faint brass glow and dot grid keep the navy from reading flat. */}
@@ -219,53 +302,83 @@ function SidebarContent({
         className="pointer-events-none absolute inset-0 opacity-[0.05] [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:16px_16px]"
       />
 
-      <div className="relative flex h-16 shrink-0 items-center px-5">
-        <Link
-          to="/dashboard"
-          onClick={onNavigate}
-          className="rounded-lg focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
-        >
-          <BrandMark inverted />
-        </Link>
+      <div className={cn("relative flex h-16 shrink-0 items-center gap-2", collapsed ? "justify-center px-2" : "px-5 pe-3")}>
+        {collapsed ? (
+          toggle
+        ) : (
+          <>
+            <Link
+              to="/dashboard"
+              onClick={onNavigate}
+              className="min-w-0 rounded-lg focus-visible:ring-2 focus-visible:ring-brass focus-visible:outline-none"
+            >
+              <BrandMark inverted />
+            </Link>
+            <div className="ms-auto">{toggle}</div>
+          </>
+        )}
       </div>
 
-      <nav aria-label={t("nav.main")} className="relative flex-1 space-y-6 overflow-y-auto px-3 py-4">
-        {groups.map((g) => (
+      <nav
+        aria-label={t("nav.main")}
+        className={cn("relative flex-1 overflow-x-hidden overflow-y-auto py-4", collapsed ? "space-y-3 px-2" : "space-y-6 px-3")}
+      >
+        {groups.map((g, gi) => (
           <div key={g.label}>
-            <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-navy-foreground/45 uppercase">{g.label}</p>
+            {collapsed ? (
+              gi > 0 && <div aria-hidden className="mx-auto mb-3 h-px w-8 bg-white/15" />
+            ) : (
+              <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider whitespace-nowrap text-navy-foreground/45 uppercase">
+                {g.label}
+              </p>
+            )}
             <ul className="space-y-0.5">
               {g.items.map((item) => (
                 <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    onClick={onNavigate}
-                    className={({ isActive }) =>
-                      cn(
-                        "relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brass",
-                        "before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-brass before:transition-opacity",
-                        isActive
-                          ? "bg-white/10 text-white before:opacity-100"
-                          : "text-navy-foreground/70 before:opacity-0 hover:bg-white/5 hover:text-white",
-                      )
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <item.icon className={cn("size-4.5 shrink-0", isActive && "text-brass")} aria-hidden />
-                        <span className="flex-1 truncate">{item.label}</span>
-                        {item.count !== undefined && (
-                          <span
-                            className={cn(
-                              "min-w-6 rounded-full px-1.5 text-center text-xs tabular-nums",
-                              isActive ? "bg-brass text-navy" : "bg-white/10 text-navy-foreground/80",
+                  <SideTip show={collapsed} label={item.label}>
+                    <NavLink
+                      to={item.to}
+                      onClick={onNavigate}
+                      aria-label={collapsed ? item.label : undefined}
+                      className={({ isActive }) =>
+                        cn(
+                          "relative flex h-10 items-center rounded-lg text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brass",
+                          collapsed ? "justify-center" : "gap-3 px-3",
+                          "before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-brass before:transition-opacity",
+                          isActive
+                            ? "bg-white/10 text-white before:opacity-100"
+                            : "text-navy-foreground/70 before:opacity-0 hover:bg-white/5 hover:text-white",
+                        )
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          <span className="relative">
+                            <item.icon className={cn("size-4.5 shrink-0", isActive && "text-brass")} aria-hidden />
+                            {collapsed && item.count !== undefined && (
+                              <span
+                                aria-hidden
+                                className="absolute -top-2 -end-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brass px-1 text-[10px] leading-none font-bold text-navy tabular-nums"
+                              >
+                                {formatNumber(item.count)}
+                              </span>
                             )}
-                          >
-                            {formatNumber(item.count)}
                           </span>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
+                          {!collapsed && <span className="flex-1 truncate whitespace-nowrap">{item.label}</span>}
+                          {!collapsed && item.count !== undefined && (
+                            <span
+                              className={cn(
+                                "min-w-6 rounded-full px-1.5 text-center text-xs tabular-nums",
+                                isActive ? "bg-brass text-navy" : "bg-white/10 text-navy-foreground/80",
+                              )}
+                            >
+                              {formatNumber(item.count)}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </NavLink>
+                  </SideTip>
                 </li>
               ))}
             </ul>
@@ -273,30 +386,44 @@ function SidebarContent({
         ))}
       </nav>
 
-      <div className="relative border-t border-white/10 p-3">
-        <Link
-          to="/profile"
-          onClick={onNavigate}
-          className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-white/5"
-        >
-          <Avatar className="size-9">
-            <AvatarFallback className="bg-brass text-xs font-bold text-navy">{initials(name).toUpperCase() || "؟"}</AvatarFallback>
-          </Avatar>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-white">{name}</span>
-            <span className="block truncate text-xs text-navy-foreground/55" dir="ltr">
-              {email}
-            </span>
-          </span>
-        </Link>
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="mt-1 flex h-9 w-full items-center gap-3 rounded-lg px-3 text-sm text-navy-foreground/70 transition-colors hover:bg-white/5 hover:text-white"
-        >
-          <LogOut className="size-4 rtl:rotate-180" aria-hidden />
-          {t("common.signOut")}
-        </button>
+      <div className={cn("relative border-t border-white/10", collapsed ? "space-y-1 p-2" : "p-3")}>
+        <SideTip show={collapsed} label={name || t("nav.profile")}>
+          <Link
+            to="/profile"
+            onClick={onNavigate}
+            aria-label={collapsed ? t("nav.profile") : undefined}
+            className={cn(
+              "flex items-center rounded-lg transition-colors hover:bg-white/5",
+              collapsed ? "justify-center p-1.5" : "gap-3 p-2",
+            )}
+          >
+            <Avatar className="size-9">
+              <AvatarFallback className="bg-brass text-xs font-bold text-navy">{initials(name).toUpperCase() || "؟"}</AvatarFallback>
+            </Avatar>
+            {!collapsed && (
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-white">{name}</span>
+                <span className="block truncate text-xs text-navy-foreground/55" dir="ltr">
+                  {email}
+                </span>
+              </span>
+            )}
+          </Link>
+        </SideTip>
+        <SideTip show={collapsed} label={t("common.signOut")}>
+          <button
+            type="button"
+            onClick={onSignOut}
+            aria-label={collapsed ? t("common.signOut") : undefined}
+            className={cn(
+              "flex h-9 w-full items-center rounded-lg text-sm text-navy-foreground/70 transition-colors hover:bg-white/5 hover:text-white",
+              collapsed ? "justify-center" : "mt-1 gap-3 px-3",
+            )}
+          >
+            <LogOut className="size-4 rtl:rotate-180" aria-hidden />
+            {!collapsed && t("common.signOut")}
+          </button>
+        </SideTip>
       </div>
     </div>
   );

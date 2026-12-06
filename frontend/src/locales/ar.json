@@ -86,7 +86,9 @@
     "adminGroup": "الإدارة",
     "adminLibrary": "المكتبة القانونية",
     "adminRequests": "صندوق الطلبات",
-    "openMenu": "فتح القائمة"
+    "openMenu": "فتح القائمة",
+    "collapseSidebar": "طي القائمة الجانبية",
+    "expandSidebar": "فتح القائمة الجانبية"
   },
   "cases": {
     "title": "قضاياي",
