@@ -1,5 +1,6 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { DOCUMENT_COLUMNS, type CaseDocument } from "@/lib/types";
 import { casesKey } from "@/features/cases/useCases";
@@ -46,7 +47,8 @@ export function useCaseDocuments(caseId: string) {
         "postgres_changes",
         { event: "*", schema: "public", table: "case_documents", filter: `case_id=eq.${caseId}` },
         (payload) => {
-          if (payload.eventType === "UPDATE") {
+          const deleted = payload.eventType === "UPDATE" && Boolean((payload.new as { deleted_at?: string }).deleted_at);
+          if (payload.eventType === "UPDATE" && !deleted) {
             const row = payload.new as Partial<CaseDocument> & { id: string };
             qc.setQueryData<CaseDocument[]>(documentsKey(caseId), (old) =>
               old?.map((d) => (d.id === row.id ? { ...d, ...pick(row) } : d)),
@@ -74,4 +76,17 @@ function pick(row: Partial<CaseDocument>): Partial<CaseDocument> {
   const out: Partial<CaseDocument> = {};
   for (const k of keys) if (k in row) (out as Record<string, unknown>)[k] = row[k];
   return out;
+}
+
+/** Removes a file from the case (original deleted from storage; past results are kept). */
+export function useDeleteDocument(caseId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiFetch<{ document_id: string }>(`/api/documents/${id}`, { method: "DELETE" }),
+    onSuccess: (_data, id) => {
+      qc.setQueryData<CaseDocument[]>(documentsKey(caseId), (old) => old?.filter((d) => d.id !== id));
+      void qc.invalidateQueries({ queryKey: documentsKey(caseId) });
+      void qc.invalidateQueries({ queryKey: casesKey });
+    },
+  });
 }

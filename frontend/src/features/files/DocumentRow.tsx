@@ -1,7 +1,8 @@
-import { AlertTriangle, ExternalLink, Loader2, RotateCw } from "lucide-react";
+import { AlertTriangle, ExternalLink, Loader2, RotateCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { ConfirmDeleteDialog } from "@/components/ConfirmDeleteDialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -11,11 +12,24 @@ import type { CaseDocument } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { DocStatusBadge } from "./DocStatusBadge";
 import { FileTypeIcon } from "./FileTypeIcon";
+import { useDeleteDocument } from "./useCaseDocuments";
 
-export function DocumentRow({ doc }: { doc: CaseDocument }) {
+export function DocumentRow({ doc, readOnly = false }: { doc: CaseDocument; readOnly?: boolean }) {
   const { t } = useTranslation();
   const [opening, setOpening] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const remove = useDeleteDocument(doc.case_id);
+
+  function deleteFile() {
+    remove.mutate(doc.id, {
+      onSuccess: () => {
+        toast.success(t("files.deletedToast"));
+        setConfirmDelete(false);
+      },
+      onError: (err) => toast.error(errorText(t, err)),
+    });
+  }
 
   async function openOriginal() {
     // Open the tab synchronously so popup blockers allow it, then point it at the signed link.
@@ -65,7 +79,7 @@ export function DocumentRow({ doc }: { doc: CaseDocument }) {
         : null;
 
   return (
-    <li className="rounded-2xl border bg-card p-4 transition-shadow hover:shadow-sm">
+    <li className="rounded-2xl border bg-card p-4 transition-all duration-200 hover:-translate-y-px hover:shadow-md animate-in fade-in slide-in-from-bottom-1 motion-reduce:animate-none">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
           <FileTypeIcon mime={doc.mime_type} />
@@ -110,6 +124,22 @@ export function DocumentRow({ doc }: { doc: CaseDocument }) {
             {opening ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ExternalLink className="size-4" aria-hidden />}
             {opening ? t("files.opening") : t("files.open")}
           </Button>
+          {!readOnly && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => setConfirmDelete(true)}
+                  aria-label={t("files.delete")}
+                >
+                  <Trash2 className="size-4" aria-hidden />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{t("files.delete")}</TooltipContent>
+            </Tooltip>
+          )}
         </div>
       </div>
 
@@ -132,6 +162,19 @@ export function DocumentRow({ doc }: { doc: CaseDocument }) {
           {doc.status_message}
         </p>
       )}
+      <ConfirmDeleteDialog
+        open={confirmDelete}
+        busy={remove.isPending}
+        onOpenChange={setConfirmDelete}
+        onConfirm={deleteFile}
+        title={t("files.deleteTitle", { name: doc.file_name })}
+        body={
+          <>
+            <p>{t("files.deleteBody")}</p>
+            <p className="font-medium text-foreground">{t("common.cannotUndo")}</p>
+          </>
+        }
+      />
     </li>
   );
 }

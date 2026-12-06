@@ -1,8 +1,9 @@
-import { BookPlus, FolderOpen, LogOut, ShieldCheck, type LucideIcon } from "lucide-react";
+import { BookPlus, FolderOpen, LogOut, ShieldCheck, UserRoundPen, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router";
 import { BrandMark } from "@/components/BrandMark";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { BackToTop, useScrolled } from "@/components/motion";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,10 @@ export function AppLayout() {
   const email = session?.user.email ?? "";
   const name = profile?.full_name || email;
   const isAdmin = useMe().data?.is_admin === true;
+  const scrolled = useScrolled();
+  const { pathname } = useLocation();
+  // One transition per page; a case's tabs animate inside the workspace instead.
+  const pageKey = pathname.split("/").slice(0, 3).join("/");
   const links: { to: string; label: string; icon: LucideIcon }[] = [
     { to: "/cases", label: t("nav.cases"), icon: FolderOpen },
     { to: "/library-requests", label: t("nav.library"), icon: BookPlus },
@@ -38,7 +43,12 @@ export function AppLayout() {
 
   return (
     <div className="min-h-svh">
-      <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
+      <header
+        className={cn(
+          "sticky top-0 z-30 border-b bg-card/90 backdrop-blur transition-shadow duration-300 supports-[backdrop-filter]:bg-card/75",
+          scrolled && "shadow-md shadow-black/5 dark:shadow-black/30",
+        )}
+      >
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Link to="/cases" className="rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
             <BrandMark />
@@ -92,6 +102,11 @@ export function AppLayout() {
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator className="md:hidden" />
+                <DropdownMenuItem onSelect={() => navigate("/profile")}>
+                  <UserRoundPen className="size-4" aria-hidden />
+                  {t("nav.profile")}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onSelect={async () => {
                     await signOut();
@@ -108,8 +123,12 @@ export function AppLayout() {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <Outlet />
+        <div key={pageKey} className="animate-in fade-in slide-in-from-bottom-3 duration-500 motion-reduce:animate-none">
+          <Outlet />
+        </div>
       </main>
+      <BackToTop />
+      <ScrollRestoration />
     </div>
   );
 }

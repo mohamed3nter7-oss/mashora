@@ -1,26 +1,59 @@
 import { Menu } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { BrandMark } from "@/components/BrandMark";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { ScrollProgress, useScrolled } from "@/components/motion";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
 
 export const LANDING_SECTIONS = ["features", "how", "trust"] as const;
+
+/** The landing section currently in the middle of the screen. */
+function useActiveSection(): string | null {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const nodes = LANDING_SECTIONS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (nodes.length === 0 || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    nodes.forEach((n) => io.observe(n));
+    const clear = () => window.scrollY < 200 && setActive(null);
+    window.addEventListener("scroll", clear, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", clear);
+    };
+  }, []);
+  return active;
+}
 
 export function LandingNav() {
   const { t, i18n } = useTranslation();
   const { session } = useAuth();
   const [open, setOpen] = useState(false);
+  const scrolled = useScrolled();
+  const active = useActiveSection();
   const side = i18n.language === "ar" ? "left" : "right";
 
   const links = LANDING_SECTIONS.map((id) => ({ id, label: t(`landing.nav.${id}`) }));
 
   return (
-    <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
+    <header
+      className={cn(
+        "sticky top-0 z-30 border-b bg-card/90 backdrop-blur transition-shadow duration-300 supports-[backdrop-filter]:bg-card/75",
+        scrolled && "shadow-md shadow-black/5 dark:shadow-black/30",
+      )}
+    >
+      <ScrollProgress />
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link to="/" className="rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
           <BrandMark />
@@ -31,7 +64,12 @@ export function LandingNav() {
             <a
               key={l.id}
               href={`#${l.id}`}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              aria-current={active === l.id ? "location" : undefined}
+              className={cn(
+                "relative rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-foreground",
+                "after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:origin-center after:scale-x-0 after:rounded-full after:bg-brass after:transition-transform after:duration-300",
+                active === l.id ? "text-foreground after:scale-x-100" : "text-muted-foreground",
+              )}
             >
               {l.label}
             </a>

@@ -10,6 +10,8 @@ interface AuthState {
   profile: Profile | null;
   loading: boolean;
   setLanguage: (lang: Language) => Promise<void>;
+  /** Saves the display name; throws when the database refuses. */
+  updateFullName: (name: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -75,13 +77,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [i18n, userId],
   );
 
+  const updateFullName = useCallback(
+    async (name: string) => {
+      if (!userId) throw new Error("Not signed in");
+      const { error } = await supabase.from("profiles").update({ full_name: name }).eq("id", userId);
+      if (error) throw error;
+      setProfile((p) => (p ? { ...p, full_name: name } : p));
+    },
+    [userId],
+  );
+
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
   }, []);
 
   const value = useMemo(
-    () => ({ session, profile, loading, setLanguage, signOut }),
-    [session, profile, loading, setLanguage, signOut],
+    () => ({ session, profile, loading, setLanguage, updateFullName, signOut }),
+    [session, profile, loading, setLanguage, updateFullName, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

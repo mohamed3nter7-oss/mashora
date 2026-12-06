@@ -142,3 +142,58 @@
     line-height: 1.75;
   }
 }
+
+/* ---- Motion ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+/* Anchor jumps stop below the sticky header. */
+html {
+  scroll-padding-top: 5rem;
+}
+
+/* <Reveal>: content fades and lifts in the first time it scrolls into view. */
+.reveal {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.3s ease-out,
+    box-shadow 0.3s ease-out,
+    border-color 0.3s ease-out;
+  will-change: opacity, transform;
+}
+.reveal[data-visible] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Hero photo drifts slower than the page (where the browser supports scroll timelines). */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-slow {
+      animation: parallax-slow linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+@keyframes parallax-slow {
+  from {
+    transform: translateY(0) scale(1.05);
+  }
+  to {
+    transform: translateY(18vh) scale(1.12);
+  }
+}

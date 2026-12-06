@@ -99,7 +99,7 @@ export function FilesTab() {
         ) : (
           <ul className="space-y-2">
             {docs.map((doc) => (
-              <DocumentRow key={doc.id} doc={doc} />
+              <DocumentRow key={doc.id} doc={doc} readOnly={archived} />
             ))}
           </ul>
         )}

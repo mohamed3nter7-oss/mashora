@@ -159,3 +159,27 @@ documentsRouter.get("/:id/signed-url", async (req, res) => {
   if (error || !data) throw errors.notFound("file");
   res.json({ signed_url: data.signedUrl, expires_in: SIGNED_URL_SECONDS });
 });
+
+/**
+ * DELETE /api/documents/:id — removes a file from the case. The original is deleted from
+ * storage and the file can no longer be chosen for a task. The row is kept (deleted_at) so
+ * past results and their history stay intact (Schema v1.2 soft delete).
+ */
+documentsRouter.delete("/:id", async (req, res) => {
+  const doc = await loadOwnedDocument(req);
+  const db = supabaseAdmin();
+
+  const { error } = await db
+    .from("case_documents")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", doc.id)
+    .eq("owner_id", req.userId)
+    .is("deleted_at", null);
+  if (error) throw error;
+
+  const { error: removeError } = await db.storage.from(CASE_DOCUMENTS_BUCKET).remove([doc.storage_path]);
+  if (removeError) console.warn(`[api] ${req.requestId} original not removed: ${removeError.message}`);
+
+  await audit(req, doc.case_id, "document_deleted", doc.id);
+  res.json({ document_id: doc.id, deleted: true });
+});

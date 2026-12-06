@@ -19,6 +19,7 @@ import { LegalTab } from "@/features/legal/LegalTab";
 import { AdminRequestsPage } from "@/features/library/AdminRequestsPage";
 import { LibraryRequestsPage } from "@/features/library/LibraryRequestsPage";
 import { NotesTab } from "@/features/notes/NotesTab";
+import { ProfilePage } from "@/features/profile/ProfilePage";
 import { SummaryTab } from "@/features/summary/SummaryTab";
 import { TimelineTab } from "@/features/timeline/TimelineTab";
 import { CaseWorkspace } from "@/features/workspace/CaseWorkspace";
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
     children: [
       { path: "/cases", element: <CasesPage /> },
       { path: "/library-requests", element: <LibraryRequestsPage /> },
+      { path: "/profile", element: <ProfilePage /> },
       { path: "/admin/library-requests", element: <AdminRequestsPage /> },
       {
         path: "/cases/:caseId",

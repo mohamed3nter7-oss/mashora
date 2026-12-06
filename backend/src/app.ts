@@ -3,6 +3,7 @@ import express from "express";
 import { n8nConfigured, originAllowed, supabaseConfigured } from "./env.js";
 import { requireUser } from "./middleware/auth.js";
 import { accessLog, errorHandler, notFoundRoute, rateLimit, requestId } from "./middleware/common.js";
+import { casesRouter } from "./routes/cases.js";
 import { documentsRouter } from "./routes/documents.js";
 import { legalRouter } from "./routes/legal.js";
 import { adminLibraryRequestsRouter, isAdmin, libraryRequestsRouter, requireAdmin } from "./routes/libraryRequests.js";
@@ -29,7 +30,7 @@ export function createApp() {
         if (!origin || originAllowed(origin)) return cb(null, true);
         return cb(null, false);
       },
-      methods: ["GET", "POST"],
+      methods: ["GET", "POST", "DELETE"],
       allowedHeaders: ["authorization", "content-type"],
       exposedHeaders: ["x-request-id"],
       maxAge: 600,
@@ -43,6 +44,7 @@ export function createApp() {
   });
 
   app.use("/api", requireUser, rateLimit);
+  app.use("/api/cases", casesRouter);
   app.use("/api/documents", documentsRouter);
   app.use("/api/runs", runsRouter);
   app.use("/api/legal", legalRouter);

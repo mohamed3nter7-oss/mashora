@@ -40,8 +40,11 @@
       "label": "Appearance",
       "light": "Light",
       "dark": "Dark",
-      "system": "System"
-    }
+      "system": "System",
+      "darkMode": "Dark mode"
+    },
+    "cannotUndo": "This cannot be undone.",
+    "backToTop": "Back to top"
   },
   "auth": {
     "welcomeBack": "Welcome back",
@@ -76,7 +79,8 @@
     "account": "Account",
     "main": "Main",
     "library": "Library requests",
-    "admin": "Admin"
+    "admin": "Admin",
+    "profile": "Edit profile"
   },
   "cases": {
     "title": "My cases",
@@ -120,7 +124,11 @@
       "notesPlaceholder": "Anything that helps you recognise the case later."
     },
     "archiveConfirmTitle": "Archive this case?",
-    "archiveConfirmBody": "The case and its files stay readable, but no new files or tasks can be added until you unarchive it."
+    "archiveConfirmBody": "The case and its files stay readable, but no new files or tasks can be added until you unarchive it.",
+    "delete": "Delete case",
+    "deleteTitle": "Delete the case “{{title}}”?",
+    "deleteBody": "Everything in this case is deleted for good: all its files, summaries, timelines, legal results, analyses, questions and notes.",
+    "deletedToast": "Case deleted."
   },
   "workspace": {
     "allCases": "All cases",
@@ -192,7 +200,11 @@
       "failed": "Processing failed. Finished pages are kept, and a retry only completes the rest."
     },
     "registeredToast": "“{{name}}” uploaded; processing has started.",
-    "registeredFailedToast": "“{{name}}” uploaded, but the processing service is unavailable right now. Use “Process again” later."
+    "registeredFailedToast": "“{{name}}” uploaded, but the processing service is unavailable right now. Use “Process again” later.",
+    "delete": "Delete file",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "The file is removed from this case and its original is deleted from storage. It can no longer be chosen for new tasks. Results already made from it stay in the history.",
+    "deletedToast": "File deleted."
   },
   "errors": {
     "unauthorized": "Your session ended. Sign in again.",
@@ -229,7 +241,9 @@
     "pdf_only": "Only PDF files can be attached.",
     "too_many_open_requests": "You have many open requests. Wait for the admin to review them first.",
     "request_exists": "This request was already sent.",
-    "request_not_found": "The request was not found."
+    "request_not_found": "The request was not found.",
+    "run_active_case": "A task is still running in this case. Stop it from the History tab, then delete.",
+    "not_found": "Not found."
   },
   "config": {
     "title": "App configuration is incomplete",
@@ -896,5 +910,26 @@
     "savedToast": "Request updated.",
     "unknownUser": "Unknown user",
     "lastReviewed": "Last reviewed {{when}}"
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Your name, the interface language and your password.",
+    "details": "Personal details",
+    "emailHint": "The email you sign in with. It cannot be changed here.",
+    "nameRequired": "Write your name.",
+    "language": "Interface language",
+    "savedToast": "Profile saved.",
+    "password": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "currentRequired": "Write your current password.",
+    "currentWrong": "The current password is not correct.",
+    "tooShort": "Use at least {{n}} characters.",
+    "mismatch": "The two passwords do not match.",
+    "samePassword": "The new password must be different from the current one.",
+    "weakPassword": "This password is too weak. Choose a longer one.",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed."
   }
 }

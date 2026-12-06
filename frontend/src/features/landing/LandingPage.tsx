@@ -25,6 +25,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { BrandMark } from "@/components/BrandMark";
+import { BackToTop, Reveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/AuthProvider";
@@ -127,7 +128,7 @@ function Hero() {
         src={PHOTOS.hero}
         alt=""
         aria-hidden
-        className="absolute inset-0 -z-20 size-full object-cover opacity-35 mix-blend-luminosity"
+        className="parallax-slow absolute inset-0 -z-20 size-full object-cover opacity-35 mix-blend-luminosity"
         fetchPriority="high"
       />
       {/* Solid navy on the text side, letting the books show through on the other. */}
@@ -174,8 +175,8 @@ function FactStrip() {
     <div className="relative z-10 mx-auto -mt-14 max-w-6xl px-4 sm:px-6">
       <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border shadow-xl shadow-navy/10 lg:grid-cols-4">
         {facts.map(({ key, icon: Icon }) => (
-          <li key={key} className="flex items-center gap-3 bg-card p-4 sm:p-5">
-            <Icon className="size-5 shrink-0 text-brass-ink" aria-hidden />
+          <li key={key} className="group flex items-center gap-3 bg-card p-4 transition-colors hover:bg-secondary/60 sm:p-5">
+            <Icon className="size-5 shrink-0 text-brass-ink transition-transform duration-300 group-hover:scale-110" aria-hidden />
             <span className="text-sm leading-snug font-medium">{t(`landing.facts.${key}`)}</span>
           </li>
         ))}
@@ -194,13 +195,13 @@ function Problem() {
   return (
     <Section>
       <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-        <div>
+        <Reveal>
           <Eyebrow>{t("landing.problem.eyebrow")}</Eyebrow>
           <h2 className="mt-4 text-3xl leading-snug font-bold text-balance sm:text-4xl">{t("landing.problem.title")}</h2>
-        </div>
+        </Reveal>
         <ol className="divide-y border-y">
           {items.map(({ key, icon: Icon }, i) => (
-            <li key={key} className="flex gap-5 py-6">
+            <Reveal as="li" key={key} delay={i * 120} className="flex gap-5 py-6">
               <span className="pt-1 text-sm font-semibold text-muted-foreground tabular-nums">
                 {(i + 1).toLocaleString(t("landing.numberLocale"), { minimumIntegerDigits: 2 })}
               </span>
@@ -211,7 +212,7 @@ function Problem() {
                 </h3>
                 <p className="mt-1.5 leading-relaxed text-muted-foreground">{t(`landing.problem.${key}.body`)}</p>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ol>
       </div>
@@ -231,20 +232,22 @@ function Features() {
   ];
   return (
     <Section id="features" className="bg-secondary/50">
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <div className="max-w-2xl">
           <Eyebrow>{t("landing.features.eyebrow")}</Eyebrow>
           <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{t("landing.features.title")}</h2>
         </div>
         <p className="max-w-sm text-muted-foreground">{t("landing.features.lead")}</p>
-      </div>
+      </Reveal>
       {/* Bento grid: the two headline capabilities span two columns. */}
       <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map(({ key, icon, wide }) => (
-          <article
+        {items.map(({ key, icon, wide }, i) => (
+          <Reveal
+            as="article"
             key={key}
+            delay={(i % 4) * 90}
             className={cn(
-              "group relative overflow-hidden rounded-2xl border bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-brass/40 hover:shadow-xl hover:shadow-navy/5",
+              "group relative overflow-hidden rounded-2xl border bg-card p-6 hover:-translate-y-1 hover:border-brass/40 hover:shadow-xl hover:shadow-navy/5",
               wide && "lg:col-span-2",
             )}
           >
@@ -261,7 +264,7 @@ function Features() {
                 {t("landing.features.cited")}
               </p>
             )}
-          </article>
+          </Reveal>
         ))}
       </div>
     </Section>
@@ -277,20 +280,20 @@ function HowItWorks() {
   ];
   return (
     <Section id="how">
-      <div className="mx-auto max-w-2xl text-center">
+      <Reveal className="mx-auto max-w-2xl text-center">
         <div className="flex justify-center">
           <Eyebrow>{t("landing.how.eyebrow")}</Eyebrow>
         </div>
         <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{t("landing.how.title")}</h2>
-      </div>
+      </Reveal>
       <ol className="relative mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
         <div
           aria-hidden
           className="absolute inset-x-[16%] top-7 hidden h-px bg-gradient-to-r from-transparent via-brass/50 to-transparent md:block"
         />
         {steps.map(({ key, icon: Icon }, i) => (
-          <li key={key} className="relative text-center">
-            <span className="relative mx-auto flex size-14 items-center justify-center rounded-2xl bg-navy text-white shadow-lg shadow-navy/25 ring-4 ring-background">
+          <Reveal as="li" key={key} delay={i * 150} className="group relative text-center">
+            <span className="relative mx-auto flex size-14 items-center justify-center rounded-2xl bg-navy text-white shadow-lg shadow-navy/25 ring-4 ring-background transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-3">
               <Icon className="size-6 text-brass" aria-hidden />
               <span className="absolute -end-2 -top-2 flex size-6 items-center justify-center rounded-full bg-brass text-xs font-bold text-navy">
                 {(i + 1).toLocaleString(t("landing.numberLocale"))}
@@ -298,7 +301,7 @@ function HowItWorks() {
             </span>
             <h3 className="mt-6 text-lg font-semibold">{t(`landing.how.${key}.title`)}</h3>
             <p className="mx-auto mt-2 max-w-xs leading-relaxed text-muted-foreground">{t(`landing.how.${key}.body`)}</p>
-          </li>
+          </Reveal>
         ))}
       </ol>
     </Section>
@@ -321,7 +324,7 @@ function Trust() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           {/* Photo with a floating principle card */}
-          <div className="relative">
+          <Reveal className="relative">
             <div className="overflow-hidden rounded-3xl ring-1 ring-white/10">
               <img
                 src={PHOTOS.lawyer}
@@ -338,27 +341,27 @@ function Trust() {
               </p>
               <p className="mt-1 text-sm text-muted-foreground">{t("landing.trust.photoCaption")}</p>
             </div>
-          </div>
+          </Reveal>
 
           <div>
             <Eyebrow dark>{t("landing.trust.eyebrow")}</Eyebrow>
             <h2 className="mt-4 text-3xl font-bold text-balance sm:text-4xl">{t("landing.trust.title")}</h2>
             <p className="mt-4 text-lg text-white/70">{t("landing.trust.lead")}</p>
             <ul className="mt-10 space-y-6">
-              {items.map(({ key, icon }) => (
-                <li key={key} className="flex gap-4">
+              {items.map(({ key, icon }, i) => (
+                <Reveal as="li" key={key} delay={i * 110} className="flex gap-4">
                   <IconTile icon={icon} dark />
                   <div>
                     <h3 className="font-semibold">{t(`landing.trust.${key}.title`)}</h3>
                     <p className="mt-1 leading-relaxed text-white/65">{t(`landing.trust.${key}.body`)}</p>
                   </div>
-                </li>
+                </Reveal>
               ))}
             </ul>
           </div>
         </div>
 
-        <div className="mt-16 rounded-2xl border border-brass/25 bg-white/[0.03] p-6 sm:p-8">
+        <Reveal className="mt-16 rounded-2xl border border-brass/25 bg-white/[0.03] p-6 sm:p-8">
           <p className="flex items-center gap-2 font-semibold text-brass">
             <Scale className="size-5" aria-hidden />
             {t("landing.principles.title")}
@@ -374,7 +377,7 @@ function Trust() {
               </li>
             ))}
           </ul>
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -384,7 +387,7 @@ function FinalCta() {
   const { t } = useTranslation();
   return (
     <Section>
-      <div className="relative isolate overflow-hidden rounded-3xl bg-navy px-6 py-16 text-white sm:px-12 sm:py-20">
+      <Reveal className="relative isolate overflow-hidden rounded-3xl bg-navy px-6 py-16 text-white sm:px-12 sm:py-20">
         <img
           src={PHOTOS.library}
           alt=""
@@ -403,7 +406,7 @@ function FinalCta() {
             <PrimaryCtas />
           </div>
         </div>
-      </div>
+      </Reveal>
     </Section>
   );
 }
@@ -454,6 +457,7 @@ export default function LandingPage() {
         <FinalCta />
       </main>
       <LandingFooter />
+      <BackToTop />
     </div>
   );
 }

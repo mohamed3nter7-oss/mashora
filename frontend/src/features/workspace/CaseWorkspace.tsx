@@ -1,8 +1,9 @@
-import { Archive, ArchiveRestore, ArrowLeft, CalendarDays, Hash, Landmark, Pencil, SearchX } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, CalendarDays, Hash, Landmark, Pencil, SearchX, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useOutletContext, useParams } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import { toast } from "sonner";
+import { ConfirmDeleteDialog } from "@/components/ConfirmDeleteDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import type { CaseRow } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ArchiveCaseDialog } from "@/features/cases/ArchiveCaseDialog";
 import { CaseFormDialog } from "@/features/cases/CaseFormDialog";
-import { useCase, useUpdateCase } from "@/features/cases/useCases";
+import { useCase, useDeleteCase, useUpdateCase } from "@/features/cases/useCases";
 import { useCaseRunsLive } from "@/features/runs/useCaseRuns";
 import { LegalSourceCard } from "@/features/legal/LegalSourceCard";
 import { SourceViewer } from "@/features/viewer/SourceViewer";
@@ -40,6 +41,10 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
   const updateCase = useUpdateCase();
   const [editOpen, setEditOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const deleteCase = useDeleteCase();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   if (isLoading) {
     return (
@@ -79,6 +84,16 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
     );
   }
 
+  function confirmDelete() {
+    deleteCase.mutate(caseRow!.id, {
+      onSuccess: () => {
+        toast.success(t("cases.deletedToast"));
+        navigate("/cases", { replace: true });
+      },
+      onError: (err) => toast.error(errorText(t, err)),
+    });
+  }
+
   return (
     <div className="space-y-6">
       <div className="space-y-3">
@@ -116,7 +131,7 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
             </div>
           </div>
 
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
             <Button variant="outline" onClick={() => setEditOpen(true)}>
               <Pencil className="size-4" aria-hidden />
               {t("common.edit")}
@@ -132,6 +147,14 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
                 {t("common.archive")}
               </Button>
             )}
+            <Button
+              variant="ghost"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 className="size-4" aria-hidden />
+              <span className="sr-only sm:not-sr-only">{t("common.delete")}</span>
+            </Button>
           </div>
         </div>
       </div>
@@ -170,7 +193,24 @@ function CaseWorkspaceInner({ caseId }: { caseId: string }) {
         </ul>
       </nav>
 
-      <Outlet context={{ caseRow } satisfies WorkspaceContext} />
+      {/* Each tab fades in when opened. */}
+      <div key={pathname} className="animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none">
+        <Outlet context={{ caseRow } satisfies WorkspaceContext} />
+      </div>
+      <ConfirmDeleteDialog
+        open={deleteOpen}
+        busy={deleteCase.isPending}
+        onOpenChange={setDeleteOpen}
+        onConfirm={confirmDelete}
+        title={t("cases.deleteTitle", { title: caseRow.title })}
+        body={
+          <>
+            <p>{t("cases.deleteBody")}</p>
+            <p className="font-medium text-foreground">{t("common.cannotUndo")}</p>
+          </>
+        }
+        confirmLabel={t("cases.delete")}
+      />
 
       <SourceViewer caseId={caseRow.id} />
       <LegalSourceCard />

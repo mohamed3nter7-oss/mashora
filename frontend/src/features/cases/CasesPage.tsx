@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { ConfirmDeleteDialog } from "@/components/ConfirmDeleteDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { ArchiveCaseDialog } from "./ArchiveCaseDialog";
 import { CaseCard } from "./CaseCard";
 import { CaseFormDialog } from "./CaseFormDialog";
-import { useCases, useCreateCase, useUpdateCase, type CaseInput } from "./useCases";
+import { useCases, useCreateCase, useDeleteCase, useUpdateCase, type CaseInput } from "./useCases";
 
 export function CasesPage() {
   const { t } = useTranslation();
@@ -21,6 +22,8 @@ export function CasesPage() {
   const { data, isLoading, isError, refetch } = useCases();
   const createCase = useCreateCase();
   const updateCase = useUpdateCase();
+  const deleteCase = useDeleteCase();
+  const [deleting, setDeleting] = useState<CaseListRow | null>(null);
 
   const [filter, setFilter] = useState<CaseStatus>("active");
   const [query, setQuery] = useState("");
@@ -87,6 +90,17 @@ export function CasesPage() {
         onError: (err) => toast.error(errorText(t, err)),
       },
     );
+  }
+
+  function confirmDelete() {
+    if (!deleting) return;
+    deleteCase.mutate(deleting.id, {
+      onSuccess: () => {
+        toast.success(t("cases.deletedToast"));
+        setDeleting(null);
+      },
+      onError: (err) => toast.error(errorText(t, err)),
+    });
   }
 
   const hasNoCases = !isLoading && !isError && (data?.length ?? 0) === 0;
@@ -172,10 +186,12 @@ export function CasesPage() {
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {visible.map((row) => (
+              {visible.map((row, i) => (
                 <CaseCard
                   key={row.id}
                   row={row}
+                  index={i}
+                  onDelete={setDeleting}
                   onEdit={(r) => {
                     setEditing(r);
                     setFormOpen(true);
@@ -194,6 +210,20 @@ export function CasesPage() {
         initial={editing}
         busy={createCase.isPending || updateCase.isPending}
         onSubmit={handleSubmit}
+      />
+      <ConfirmDeleteDialog
+        open={Boolean(deleting)}
+        busy={deleteCase.isPending}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        onConfirm={confirmDelete}
+        title={t("cases.deleteTitle", { title: deleting?.title ?? "" })}
+        body={
+          <>
+            <p>{t("cases.deleteBody")}</p>
+            <p className="font-medium text-foreground">{t("common.cannotUndo")}</p>
+          </>
+        }
+        confirmLabel={t("cases.delete")}
       />
       <ArchiveCaseDialog
         open={Boolean(archiving)}

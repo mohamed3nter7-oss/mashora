@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { CASE_COLUMNS, type CaseListRow, type CaseRow, type CaseStatus } from "@/lib/types";
 
@@ -63,6 +64,19 @@ export function useUpdateCase() {
     },
     onSuccess: (row) => {
       qc.setQueryData(caseKey(row.id), row);
+      void qc.invalidateQueries({ queryKey: casesKey });
+    },
+  });
+}
+
+/** Deletes the case for good through the API (files in storage included). */
+export function useDeleteCase() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiFetch<{ case_id: string }>(`/api/cases/${id}`, { method: "DELETE" }),
+    onSuccess: (_data, id) => {
+      qc.setQueryData<CaseListRow[]>(casesKey, (old) => old?.filter((c) => c.id !== id));
+      qc.removeQueries({ queryKey: caseKey(id) });
       void qc.invalidateQueries({ queryKey: casesKey });
     },
   });
