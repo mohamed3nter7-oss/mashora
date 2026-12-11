@@ -1,5 +1,5 @@
 import { Eye, EyeOff, FileSearch, ListChecks, Loader2, Lock, MailCheck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { BrandMark } from "@/components/BrandMark";
@@ -14,6 +14,8 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/AuthProvider";
 
 type Mode = "signin" | "signup";
+
+const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
 /** Only same-app paths are allowed as a return target after sign-in. */
 function safeNext(value: string | null): string {
@@ -87,19 +89,25 @@ export function SignInPage() {
 
   return (
     <div className="flex min-h-svh items-center justify-center bg-background p-4 sm:p-8">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border bg-card shadow-xl shadow-primary/5 lg:grid-cols-2">
+      <div className="intro-stage grid w-full max-w-5xl overflow-hidden rounded-3xl border bg-card shadow-lift lg:grid-cols-2">
         {/* Brand panel */}
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-navy p-10 text-white lg:flex">
+        <aside className="relative isolate hidden flex-col justify-between overflow-hidden bg-stage p-10 text-white lg:flex">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_100%_0%,oklch(0.42_0.08_262)_0%,transparent_60%),radial-gradient(90%_60%_at_0%_100%,oklch(0.36_0.07_80/.45)_0%,transparent_70%)]"
+            className="glow-drift pointer-events-none absolute -inset-[15%] -z-10 bg-[radial-gradient(60%_50%_at_90%_0%,var(--glow-blue),transparent_70%),radial-gradient(50%_45%_at_0%_100%,var(--glow-brass),transparent_70%)]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,oklch(1_0_0/.05)_1px,transparent_1px),linear-gradient(to_bottom,oklch(1_0_0/.05)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]"
           />
           <BrandMark inverted className="relative" />
           <div className="relative space-y-8">
-            <h2 className="text-3xl leading-snug font-bold text-balance">{t("auth.panelHeadline")}</h2>
+            <h2 className="intro-rise text-3xl leading-snug font-bold text-balance" style={delay(250)}>
+              {t("auth.panelHeadline")}
+            </h2>
             <ul className="space-y-4">
-              {points.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-start gap-3 text-sm text-white/85">
+              {points.map(({ icon: Icon, text }, i) => (
+                <li key={text} className="intro-rise flex items-start gap-3 text-sm text-white/85" style={delay(450 + i * 120)}>
                   <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15">
                     <Icon className="size-4 text-brass" aria-hidden />
                   </span>
@@ -121,7 +129,7 @@ export function SignInPage() {
             </div>
           </div>
 
-          <div className="my-auto w-full max-w-sm self-center">
+          <div key={mode} className="intro-rise my-auto w-full max-w-sm self-center" style={delay(200)}>
             <h1 className="text-2xl font-bold">{mode === "signin" ? t("auth.welcomeBack") : t("auth.createTitle")}</h1>
             <p className="mt-1.5 mb-8 text-sm text-muted-foreground">
               {mode === "signin" ? t("auth.signInSubtitle") : t("auth.signUpSubtitle")}
@@ -194,12 +202,15 @@ export function SignInPage() {
                 </div>
 
                 {error && (
-                  <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                  <p
+                    role="alert"
+                    className="animate-in fade-in slide-in-from-top-1 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive duration-300 motion-reduce:animate-none"
+                  >
                     {error}
                   </p>
                 )}
 
-                <Button type="submit" size="lg" className="h-11 w-full text-base" disabled={busy}>
+                <Button type="submit" size="lg" className="btn-shine h-11 w-full rounded-lg text-base hover:shadow-lift" disabled={busy}>
                   {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
                   {mode === "signin" ? t("auth.signIn") : t("auth.signUp")}
                 </Button>

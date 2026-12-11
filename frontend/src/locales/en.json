@@ -721,7 +721,8 @@
       "menu": "Menu",
       "features": "Features",
       "how": "How it works",
-      "trust": "Why Mashoora"
+      "trust": "Why Mashoora",
+      "product": "Product tour"
     },
     "cta": {
       "getStarted": "Get started",
@@ -732,7 +733,17 @@
       "eyebrow": "For criminal-defense lawyers in Egypt",
       "lead": "Upload the case documents and get a summary, parties, facts, a timeline, candidate legal provisions and Cassation principles, plus an analysis of contradictions and weak points. Everything points to its page and passage in the original.",
       "titleStart": "The whole case file,",
-      "titleAccent": "every fact with its source."
+      "titleAccent": "every fact with its source.",
+      "tour": "Watch the tour"
+    },
+    "demo": {
+      "eyebrow": "Product tour",
+      "title": "From the uploaded file to results you can check",
+      "lead": "Recorded inside Mashoora. Follow one case from its summary to a question about the file.",
+      "sample": "Demo recording with a fictional sample case",
+      "frame": "Mashoora.ai",
+      "play": "Play the demo",
+      "pause": "Pause the demo"
     },
     "problem": {
       "eyebrow": "The problem",
@@ -852,11 +863,6 @@
       "law": "Egyptian criminal law and Cassation principles",
       "private": "A workspace private to you",
       "arabic": "Arabic first, with English"
-    },
-    "panel": {
-      "title": "Case workspace",
-      "upload": "Upload the case file: PDF, JPG or PNG",
-      "cited": "Results point to the page and passage in your documents."
     }
   },
   "library": {
